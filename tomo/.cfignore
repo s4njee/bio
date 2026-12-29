@@ -1,0 +1,8 @@
+# Never published: copies from a private repository, the downloaded scan, and the workings.
+design-system
+sources
+scripts
+tests
+test-results
+src
+node_modules

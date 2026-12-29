@@ -1,0 +1,165 @@
+export interface Source {
+  readonly what: string;
+  readonly from: string;
+  readonly url: string;
+}
+
+const BOOK = 'https://openstax.org/books/anatomy-and-physiology-2e/pages';
+
+export const SOURCES: readonly Source[] = [
+  {
+    what: 'The scan and its outlines',
+    from: 'Wasserthal, TotalSegmentator dataset 2.0.1, small version',
+    url: 'https://zenodo.org/records/10047263',
+  },
+  {
+    what: 'What the collection was made for',
+    from: 'Wasserthal and others, TotalSegmentator, 2022',
+    url: 'https://arxiv.org/abs/2208.05868',
+  },
+  {
+    what: 'Hounsfield units',
+    from: 'Wikipedia, Hounsfield scale',
+    url: 'https://en.wikipedia.org/wiki/Hounsfield_scale',
+  },
+  {
+    what: 'The spine',
+    from: 'OpenStax, Anatomy and Physiology, section 7.3',
+    url: `${BOOK}/7-3-the-vertebral-column`,
+  },
+  {
+    what: 'The ribs',
+    from: 'OpenStax, section 7.4',
+    url: `${BOOK}/7-4-the-thoracic-cage`,
+  },
+  { what: 'The heart', from: 'OpenStax, section 19.1', url: `${BOOK}/19-1-heart-anatomy` },
+  { what: 'The lungs', from: 'OpenStax, section 22.2', url: `${BOOK}/22-2-the-lungs` },
+  {
+    what: 'The windpipe',
+    from: 'OpenStax, section 22.1',
+    url: `${BOOK}/22-1-organs-and-structures-of-the-respiratory-system`,
+  },
+  {
+    what: 'The bowel',
+    from: 'OpenStax, section 23.5',
+    url: `${BOOK}/23-5-the-small-and-large-intestines`,
+  },
+  {
+    what: 'Liver and pancreas',
+    from: 'OpenStax, section 23.6',
+    url: `${BOOK}/23-6-accessory-organs-in-digestion-the-liver-pancreas-and-gallbladder`,
+  },
+  {
+    what: 'How the liver grows back',
+    from: 'Wikipedia, Liver regeneration',
+    url: 'https://en.wikipedia.org/wiki/Liver_regeneration',
+  },
+  {
+    what: 'The kidneys',
+    from: 'OpenStax, section 25.5',
+    url: `${BOOK}/25-5-physiology-of-urine-formation`,
+  },
+  {
+    what: 'The thyroid',
+    from: 'OpenStax, section 17.4',
+    url: `${BOOK}/17-4-the-thyroid-gland`,
+  },
+  {
+    what: 'The adrenal glands',
+    from: 'OpenStax, section 17.6',
+    url: `${BOOK}/17-6-the-adrenal-glands`,
+  },
+  {
+    what: 'The spinal cord',
+    from: 'Wikipedia, Spinal cord',
+    url: 'https://en.wikipedia.org/wiki/Spinal_cord',
+  },
+  {
+    what: 'The nerve cells of the brain',
+    from: 'Wikipedia, Human brain',
+    url: 'https://en.wikipedia.org/wiki/Human_brain',
+  },
+];
+
+const WIKI = 'https://en.wikipedia.org/wiki';
+
+export const BRAIN_SOURCES: readonly Source[] = [
+  {
+    what: 'The scan',
+    from: 'Edlow and others, 7 Tesla MRI of the ex vivo human brain at 100 micron resolution, 2019',
+    url: 'https://openneuro.org/datasets/ds002179',
+  },
+  {
+    what: 'The map with the names',
+    from: 'FreeSurfer labels of the standard brain, from TemplateFlow',
+    url: 'https://www.templateflow.org/',
+  },
+  {
+    what: 'The nerve fibres',
+    from: 'Chauvel and others, Ginkgo Chauvel’s deep white matter atlas of the human brain, 2022',
+    url: 'https://zenodo.org/records/7308510',
+  },
+  {
+    what: 'The lobes, the deep parts and the stem',
+    from: 'OpenStax, section 13.2',
+    url: `${BOOK}/13-2-the-central-nervous-system`,
+  },
+  {
+    what: 'The ventricles and their liquid',
+    from: 'OpenStax, section 13.3',
+    url: `${BOOK}/13-3-circulation-and-the-central-nervous-system`,
+  },
+  ...(
+    [
+      ['The cortex', 'Cerebral cortex', 'Cerebral_cortex'],
+      ['The cerebellum', 'Cerebellum', 'Cerebellum'],
+      ['The bridge between the halves', 'Corpus callosum', 'Corpus_callosum'],
+      ['The insula', 'Insular cortex', 'Insular_cortex'],
+      ['The belt', 'Cingulate cortex', 'Cingulate_cortex'],
+      ['The hippocampus and its gate', 'Entorhinal cortex', 'Entorhinal_cortex'],
+      ['The striatum', 'Striatum', 'Striatum'],
+      ['The pallidum', 'Globus pallidus', 'Globus_pallidus'],
+      ['The movement path', 'Corticospinal tract', 'Corticospinal_tract'],
+      ['The speech arc', 'Arcuate fasciculus', 'Arcuate_fasciculus'],
+      ['The belt fibres', 'Cingulum', 'Cingulum_(brain)'],
+      ['The fornix', 'Fornix', 'Fornix_(neuroanatomy)'],
+      ['The seeing path', 'Optic radiation', 'Optic_radiation'],
+      ['The hook', 'Uncinate fasciculus', 'Uncinate_fasciculus'],
+      ['How fibres are found', 'Tractography', 'Tractography'],
+      ['MRI', 'Magnetic resonance imaging', 'Magnetic_resonance_imaging'],
+    ] as const
+  ).map(([what, name, page]) => ({ what, from: `Wikipedia, ${name}`, url: `${WIKI}/${page}` })),
+];
+
+export const HEART_SOURCES: readonly Source[] = [
+  {
+    what: 'The scan',
+    from: 'Sunnybrook Cardiac Data, person SCD0004501, Cardiac Atlas Project',
+    url: 'https://www.cardiacatlas.org/sunnybrook-cardiac-data/',
+  },
+  {
+    what: 'What the collection was made for',
+    from: 'Radau and others, Evaluation Framework for Algorithms Segmenting Short Axis Cardiac MRI, The MIDAS Journal',
+    url: 'http://hdl.handle.net/10380/3070',
+  },
+  {
+    what: 'The rooms, the walls and the arteries',
+    from: 'OpenStax, Anatomy and Physiology, section 19.1',
+    url: `${BOOK}/19-1-heart-anatomy`,
+  },
+  {
+    what: 'How a beat goes, and the sounds',
+    from: 'OpenStax, section 19.3',
+    url: `${BOOK}/19-3-cardiac-cycle`,
+  },
+  {
+    what: 'How much leaves with each beat',
+    from: 'OpenStax, section 19.4',
+    url: `${BOOK}/19-4-cardiac-physiology`,
+  },
+  {
+    what: 'The way of the blood',
+    from: 'National Heart, Lung, and Blood Institute',
+    url: 'https://www.nhlbi.nih.gov/health/heart/blood-flow',
+  },
+];

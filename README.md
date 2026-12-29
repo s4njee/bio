@@ -6,6 +6,7 @@
 
 [![Heme](https://img.shields.io/badge/Heme-heme--3mu.pages.dev-e5484d?logo=cloudflarepages&logoColor=white)](https://heme-3mu.pages.dev)
 [![Mesoscale](https://img.shields.io/badge/Mesoscale-mesoscale.mk7s.dev-4a9ff0?logo=cloudflarepages&logoColor=white)](https://mesoscale.mk7s.dev)
+[![Tomo](https://img.shields.io/badge/Tomo-scans.mk7s.dev-f0a94e?logo=cloudflare&logoColor=white)](https://scans.mk7s.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![SolidJS](https://img.shields.io/badge/SolidJS-2-2c4f7c?logo=solid&logoColor=white)](https://www.solidjs.com)
 [![WebGPU](https://img.shields.io/badge/WebGPU-enabled-8a63d2)](https://www.w3.org/TR/webgpu/)
@@ -13,11 +14,11 @@
 
 </div>
 
-Two web applications that show molecular biology at scales people rarely get to see properly: one
-protein atom by atom, and the crowd of molecules that fills a living cell. Both run entirely in the
-browser — no install, no account, and files you open never leave your computer. They share a visual
-language, so moving between them feels like turning a dial on the same microscope rather than
-opening a different program.
+Three web applications that show biology at scales people rarely get to see properly: one protein
+atom by atom, the crowd of molecules that fills a living cell, and a whole body, brain and heart as
+a scanner saw them. All run entirely in the browser — no install, no account, and files you open
+never leave your computer. They share a visual language, so moving between them feels like turning a
+dial on the same microscope rather than opening a different program.
 
 They are built for undergraduates and for people who never studied biology, and they are careful
 about the difference between what was measured and what was drawn in. Every page says which is
@@ -29,6 +30,7 @@ which.
 |---|---|---|---|
 | **Heme** | A protein viewer with PyMOL's command language, selections, structure analysis and figure export. Takes a student from "I have a PDB ID" to a figure for a lab report. | [heme-3mu.pages.dev](https://heme-3mu.pages.dev) | [`heme/`](heme) (submodule → [s4njee/heme](https://github.com/s4njee/heme)) |
 | **Mesoscale** | Twenty-nine places inside cells and four biochemical reactions, drawn at true scale and true crowding, most of them moving. | [mesoscale.mk7s.dev](https://mesoscale.mk7s.dev) | [`mesoscale/`](mesoscale) |
+| **Tomo** | A torso, a brain and a beating heart from real CT and MRI scans, to peel, pull apart and cut. | [scans.mk7s.dev](https://scans.mk7s.dev) | [`tomo/`](tomo) |
 
 ### Heme
 
@@ -49,9 +51,20 @@ chromosome being pulled apart. Most of them move, each in a loop, with labels th
 molecules and say what they are doing. The shapes come from the Protein Data Bank and the EMDB;
 where a structure does not exist, the page says so.
 
+### Tomo
+
+Three real scans to turn, peel layer by layer, pull apart and cut: a woman's torso from a CT, a
+donated brain from an MRI that took about a hundred hours, and a heart from an MRI film, beating.
+The shapes come from the scans and not from drawings, and a cut always shows the scan behind them.
+The brain can be turned to glass, which lights up its main nerve fibres. Those are an average of 39
+other people, fitted to the same shape. For learning, not for diagnosis.
+[Its README](tomo/README.md) tells in detail how the brain was made, and how sure each thing is.
+The heart is in the source but not on the live site yet.
+
 ## Running them
 
-Both are Node projects using [pnpm](https://pnpm.io). Node ≥ 22.12 and a browser with WebGPU.
+All are Node projects using [pnpm](https://pnpm.io). Node ≥ 22.12, and for Heme and Mesoscale a
+browser with WebGPU. Tomo runs on WebGL.
 
 ```bash
 git clone --recurse-submodules https://github.com/s4njee/bio.git
@@ -64,7 +77,7 @@ If you have already cloned without `--recurse-submodules`:
 git submodule update --init --recursive
 ```
 
-Then, in either `heme/` or `mesoscale/`:
+Then, in `heme/`, `mesoscale/` or `tomo/`:
 
 ```bash
 pnpm install
@@ -76,9 +89,9 @@ pnpm build   # into dist/
 
 Each project's own README has its ports, commands and layout.
 
-## Structure data and credits
+## Data and credits
 
-Neither project invents molecular shapes. They are built from public structural data, and each page
+None of the projects invents the shapes it shows. They are built from public data, and each page
 names its sources:
 
 - **[RCSB Protein Data Bank](https://www.rcsb.org)** — structures are released into the public
@@ -87,13 +100,21 @@ names its sources:
   molecule.
 - **[EMDB](https://www.ebi.ac.uk/emdb/)** — electron microscopy maps, for the shapes that have no
   atomic structure.
-- Full lists, with the licence of every third-party component, are in each project's
-  `public/licenses.txt` and `docs/`.
+- **Scans in Tomo** — the torso is person s1369 of the
+  [TotalSegmentator dataset](https://zenodo.org/records/10047263) by Jakob Wasserthal, University
+  Hospital Basel ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The brain is
+  [OpenNeuro ds002179](https://openneuro.org/datasets/ds002179) by Edlow and others (CC0). Its nerve
+  fibres are from the [atlas](https://zenodo.org/records/7308510) of Chauvel, Herlin, Uszynski and
+  Poupon (CC BY 4.0). The heart is from the
+  [Sunnybrook Cardiac Data](https://www.cardiacatlas.org/sunnybrook-cardiac-data/) (CC0). All were
+  changed, as Tomo's README describes.
+- Full lists for Heme and Mesoscale, with the licence of every third-party component, are in
+  their `public/licenses.txt` and `docs/`.
 
 Where a shape, a movement or a timing was invented because no measurement exists, the page says so
-in its own words. That rule is not negotiable in either project.
+in its own words. That rule is not negotiable in any of the projects.
 
 ## Licence
 
-[MIT](LICENSE) for the code. Structural data keeps the licence of its source, as listed above. The
+[MIT](LICENSE) for the code. Data keeps the licence of its source, as listed above. The
 fonts and icons under `design-system/` carry their own licences, which are included beside them.

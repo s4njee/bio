@@ -1,0 +1,109 @@
+/* Tomo theme — the xxplorer panel layout with a warm, faintly red base and an amber accent. */
+
+@font-face { font-family: "Xcalibur Inter"; font-weight: 400; font-display: swap;
+  src: url("./fonts/XcaliburInter-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Xcalibur Inter"; font-weight: 500; font-display: swap;
+  src: url("./fonts/XcaliburInter-Medium.woff2") format("woff2"); }
+@font-face { font-family: "Xcalibur Inter"; font-weight: 600; font-display: swap;
+  src: url("./fonts/XcaliburInter-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "Xcalibur OpenMono"; font-weight: 400; font-display: swap;
+  src: url("./fonts/XcaliburOpenMono-Regular.woff2") format("woff2"); }
+
+:root {
+  color-scheme: dark;
+
+  /* ── Theme tokens (mkit-dark, amber accent) ── */
+  --bg-canvas: #0f0e0e;
+  --bg-app: #161112;
+  --bg-row-alt: #1a1415;
+  --bg-panel: #161112;
+  --bg-chrome: #0f0e0e;
+  --bg-elevated: #1e1819;
+  --bg-control: #1e1819;
+  --bg-control-active: #272021;
+  --bg-control-selected: #382c2c;
+  --bg-track: #272021;
+  --bg-track-dim: #1e1819;
+  --bg-sidebar: #0f0e0e;
+  --bg-toolbar: #161112;
+  --border-strong: #454545;
+  --border-default: #3a3132;
+  --border-control: #3a3132;
+  --border-subtle: #312829;
+  --border-row: #2b2324;
+  --border-row-dim: #251e1f;
+  --border-window: #3a3132;
+  --text-primary: #f8f3f1;
+  --text-body: #ede6e3;
+  --text-secondary: #d3c9c6;
+  --text-muted: #afa3a0;
+  --text-dim: #afa3a0;
+  --text-faint: #968a87;
+  --text-fainter: #968a87;
+  --text-ghost: #716663;
+  --state-disabled: #716663;
+  --accent: #f3b06a;
+  --accent-tint: rgba(243,176,106,0.12);
+  --accent-text: #f3b06a;
+  --on-accent: #000000;
+  --rate-up: #f6c48f;
+  --rate-up-tint: rgba(246,196,143,0.12);
+  --rate-up-text: #f9dbb9;
+  --progress-active: #7698fd;
+  --progress-complete: #6bd586;
+  --status-error: #f17471;
+  --status-warn: #f2cf76;
+  --label-apps: #9e99f7;
+  --label-apps-text: #b9b8f5;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-14: 14px;
+  --space-16: 16px;
+  --space-18: 18px;
+  --space-20: 20px;
+  --radius-chip: 4px;
+  --radius-control: 6px;
+  --radius-card: 6px;
+  --radius-panel: 10px;
+  --radius-native: 7px;
+  --radius-native-window: 11px;
+  --radius-full: 9999px;
+  --h-topbar: 44px;
+  --h-toolbar: 48px;
+  --h-native-toolbar: 52px;
+  --h-row: 28px;
+  --h-row-compact: 28px;
+  --h-header: 28px;
+  --h-control: 30px;
+  --font-sans: "Xcalibur Inter", "Inter", system-ui, sans-serif;
+  --font-native: "Xcalibur Inter", "Inter", system-ui, sans-serif;
+  --font-mono: "Xcalibur OpenMono", ui-monospace, monospace;
+  --shadow-window: 0px 8px 16px 0px rgba(0,0,0,0.3);
+  --shadow-modal: 0px 16px 32px 0px rgba(0,0,0,0.3);
+  --shadow-menu: 0px 8px 16px 0px rgba(0,0,0,0.3);
+  --focus: #f3b06a;
+  --warn-tint: rgba(242,207,118,0.12);
+  --apps-tint: rgba(158,153,247,0.14);
+  --error-tint: rgba(241,116,113,0.14);
+  --error-text: #f29b96;
+  --body-size: 13px;
+
+  /* ── Shape of the Dark theme, from xx-ui (Palette::from_tokens, `panels`) ── */
+  --window: var(--bg-canvas);            /* behind the sidebar and the content panel */
+  --panel: var(--bg-app);                /* the rounded content panel: faintly red */
+  --hover: rgba(255,255,255,0.06);       /* under the pointer: rows, buttons, sidebar items */
+  --selected: rgba(255,255,255,0.10);    /* selected row: rounded fill, no accent bar */
+  --name: var(--text-muted);             /* an unselected item's name */
+  --icon: var(--text-faint);
+  --link: var(--accent-text);
+  --radius-row: 6px;
+  --sidebar-width: 240px;
+  --panel-gap: 12px;                      /* window edge ↔ sidebar ↔ content panel */
+  --icon-ui: 16px;
+  --line-height: 20px;                   /* body is 13/20 */
+  --caption-size: 12px;
+  --weight-title: 500;
+}
