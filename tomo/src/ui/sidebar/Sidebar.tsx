@@ -1,5 +1,6 @@
 import { createMemo, For } from 'solid-js';
 import { SUBJECTS } from '../../body/subjects';
+import { COOL_END, nameOf, WARM_END } from '../../engine/warmth';
 import { useApp } from '../../state/app';
 import { isShown } from '../../state/look';
 import { SegmentedControl } from '../primitives/SegmentedControl';
@@ -34,6 +35,20 @@ export function Sidebar(props: { onClose: () => void }) {
           props.onClose();
         }}
       />
+      <label class="light-slider">
+        <span>Light</span>
+        <span class="light-name">{nameOf(app.warmth())}</span>
+        <input
+          type="range"
+          min={WARM_END}
+          max={COOL_END}
+          step="100"
+          value={app.warmth()}
+          aria-label="How warm the light is"
+          aria-valuetext={nameOf(app.warmth())}
+          onInput={(event) => app.setWarmth(Number(event.currentTarget.value))}
+        />
+      </label>
       <For each={app.subject().groups}>
         {(group) => {
           const families = createMemo(() =>

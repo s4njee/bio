@@ -353,6 +353,16 @@ test('the blur can be turned off, and stays off', async ({ page }) => {
   await expect(page.getByRole('menuitem', { name: 'Blur what is out of focus' })).toBeVisible();
 });
 
+test('the light gets warmer, and stays so', async ({ page }) => {
+  await open(page, './#/?scan=spine');
+  const light = page.getByRole('slider', { name: 'How warm the light is' });
+  await expect(light).toHaveAttribute('aria-valuetext', 'Usual');
+  await light.fill('2800');
+  await expect(light).toHaveAttribute('aria-valuetext', 'Candlelight');
+  await page.reload();
+  await expect(light).toHaveValue('2800');
+});
+
 test('opens the spine, and takes one vertebra to pieces', async ({ page }) => {
   await open(page, './#/?scan=spine');
   await expect(page).toHaveTitle('Spine – Tomo');
@@ -385,6 +395,75 @@ test('cuts the spine, and names what is on the slice', async ({ page }) => {
   }
   expect([...names].join()).toMatch(/Body of L|Disc below L/);
   expect([...names].join()).toMatch(/Liquid in the canal/);
+});
+
+test('shows two pairs of lungs side by side, and says that it is no diagnosis', async ({
+  page,
+}) => {
+  await open(page, './#/?scan=airways');
+  await expect.poll(() => lit(page, '.viewport canvas')).toBeGreaterThan(0.2);
+  await expect(page.getByText('Not a diagnosis. This page was made by AI.')).toBeVisible();
+  await expect(page.getByRole('note')).toContainText('No doctor has checked');
+  const [clear, ill] = await Promise.all(
+    ['Clearer lungs', 'Ill lungs'].map((name) =>
+      page.locator('.scene-labels').getByText(name).boundingBox(),
+    ),
+  );
+  expect(clear!.x + clear!.width).toBeLessThan(ill!.x);
+  await page.getByRole('button', { name: 'Cloudy patches', exact: true }).click();
+  const row = page.getByRole('row', { name: /Volume/ });
+  await expect(row.getByRole('cell')).toHaveText(['1.3 ml', '169 ml']);
+  await page.goto('about:blank');
+  await open(page, './#/?scan=airways&cut=front-98');
+  await expect.poll(() => lit(page, '.slice')).toBeGreaterThan(0.1);
+  await expect(page.locator('.slice-pane').getByText('Clearer lungs')).toBeVisible();
+});
+
+test('a link opens the picture turned as it was, and not once it is put back', async ({ page }) => {
+  const seen = () => page.evaluate(() => window.location.hash);
+  let loads = 0;
+  page.on('request', (request) => {
+    if (request.url().includes('spine/body.bin')) loads++;
+  });
+  await open(page, './#/?scan=spine&view=120.5_12.5_19.5&at=0_-0.5_0');
+  await expect.poll(() => lit(page, '.viewport canvas')).toBeGreaterThan(0.01);
+  await page.waitForTimeout(500);
+  expect(await seen()).toContain('view=120.5_12.5_19.5&at=0_-0.5_0');
+  expect(loads).toBe(1);
+  const box = (await page.locator('.viewport canvas').first().boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 90, box.y + box.height / 2, { steps: 4 });
+  await page.mouse.up();
+  await expect.poll(seen).not.toContain('view=120.5_');
+  expect(await seen()).toContain('view=');
+  // Another scan starts from its own first view.
+  await page
+    .getByRole('group', { name: 'Which scan' })
+    .getByRole('button', { name: 'Brain' })
+    .click();
+  await expect.poll(seen).toMatch(/scan=brain$/);
+  // A link that is followed while the page is open, to a scan that was open before.
+  await page.evaluate(() => {
+    window.location.hash = '#/?scan=spine&view=-60_5_22';
+  });
+  await expect(page).toHaveTitle('Spine – Tomo');
+  await page.waitForTimeout(600);
+  expect(await seen()).toContain('view=-60_5_22');
+});
+
+test('shows the arteries, and lets the blood run', async ({ page }) => {
+  await open(page, './#/?scan=arteries');
+  await expect(page).toHaveTitle('Arteries – Tomo');
+  await expect.poll(() => lit(page, '.viewport canvas')).toBeGreaterThan(0.01);
+  await page.getByRole('button', { name: 'Middle pair', exact: true }).click();
+  await expect(page.locator('.side-panel')).toContainText('All branches together');
+  await page.getByRole('button', { name: 'Blood flow' }).click();
+  await expect(page).toHaveURL(/fibres=on/);
+  await page.getByRole('button', { name: 'Blood from the back', exact: true }).click();
+  await expect(page.locator('.side-panel')).toContainText('branches could be followed');
+  await open(page, './#/?scan=arteries&cut=top-103');
+  await expect.poll(() => lit(page, '.slice')).toBeGreaterThan(0.1);
 });
 
 test('shows the nerve roots, and how much of one was filled in', async ({ page }) => {
@@ -493,6 +572,10 @@ test.describe('on a phone', () => {
       'scan=roots',
       'scan=spine&cut=top-254',
       'scan=roots&cut=top-557',
+      'scan=airways',
+      'scan=airways&cut=front-98',
+      'scan=arteries&fibres=on',
+      'scan=arteries&cut=top-103',
     ]) {
       await page.goto('about:blank');
       await open(page, `./#/?${link}`);

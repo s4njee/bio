@@ -50,6 +50,18 @@ export const GLOSSARY: readonly Entry[] = [
     more: 'Also called segmentation. By hand it takes many hours for one scan. The outlines used here come from a collection that was made to teach a program to do it alone. They are good, but not perfect. The bowel is the hardest, because its loops touch each other.',
   },
   {
+    id: 'bronchus',
+    word: 'Bronchus',
+    short: 'One of the branches of the windpipe.',
+    more: 'More than one are bronchi. They fork again and again, about 23 times from the windpipe to the last bubbles, and get thinner each time. A CT shows only the first of these forks. The rest is thinner than a [[voxel]].',
+  },
+  {
+    id: 'alveolus',
+    word: 'Air sac',
+    short: 'A tiny bubble at the end of the airways, where air and blood meet.',
+    more: 'Doctors say alveolus. Each is about 0.2 mm wide, and two lungs hold several hundred million of them. Their walls are so thin that oxygen passes through into the blood. No CT of a whole chest can show a single one.',
+  },
+  {
     id: 'dye',
     word: 'Contrast dye',
     short: 'A liquid with iodine that makes blood bright on a CT.',
@@ -156,6 +168,18 @@ export const GLOSSARY: readonly Entry[] = [
     word: 'Ganglion',
     short: 'A knot of nerve cells outside the brain and the cord.',
     more: 'Each back [[root]] has one, close to where it leaves the spine. In it lie the cells whose fibres reach the skin on one end and the cord on the other. The longest go from the lower back to the big toe.',
+  },
+  {
+    id: 'time-of-flight',
+    word: 'Time of flight',
+    short: 'A way to scan so that flowing blood shines by itself.',
+    more: 'The scanner sends so many pulses into one block of the head that all that lies still there gets tired and turns dark. Blood that has just come in from the neck has not been hit yet, so it is bright. Nothing has to be injected.',
+  },
+  {
+    id: 'circle-of-willis',
+    word: 'Circle of Willis',
+    short: 'The ring of arteries at the base of the brain.',
+    more: 'It joins the two carotids at the front with the basilar artery at the back. If one of them gets narrow, blood from the others can step in. In fewer than half of all people the ring is complete. In many a link is very thin or missing, and most never notice.',
   },
   {
     id: 'facet-joint',

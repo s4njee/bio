@@ -249,3 +249,66 @@ export const ROOT_SOURCES: readonly Source[] = [
     ] as const
   ).map(([what, name, page]) => ({ what, from: `Wikipedia, ${name}`, url: `${WIKI}/${page}` })),
 ];
+
+export const AIRWAY_SOURCES: readonly Source[] = [
+  {
+    what: 'The scans and the outlines of airways and lungs',
+    from: 'AeroPath, Zenodo record 10069289, persons 4 and 19',
+    url: 'https://zenodo.org/records/10069289',
+  },
+  {
+    what: 'Who was scanned, and how the outlines were made',
+    from: 'Støverud and others, AeroPath, 2023',
+    url: 'https://arxiv.org/abs/2311.01138',
+  },
+  {
+    what: 'The airways and the air sacs',
+    from: 'OpenStax, Anatomy and Physiology, section 22.1',
+    url: `${BOOK}/22-1-organs-and-structures-of-the-respiratory-system`,
+  },
+  {
+    what: 'The lobes of the lungs',
+    from: 'OpenStax, section 22.2',
+    url: `${BOOK}/22-2-the-lungs`,
+  },
+  ...(
+    [
+      ['How the branches are counted', 'Bronchus', 'Bronchus'],
+      ['Why a lung turns grey on a scan', 'Pulmonary infiltrate', 'Pulmonary_infiltrate'],
+      ['Liquid beside a lung', 'Pleural effusion', 'Pleural_effusion'],
+    ] as const
+  ).map(([what, name, page]) => ({ what, from: `Wikipedia, ${name}`, url: `${WIKI}/${page}` })),
+];
+
+export const ARTERY_SOURCES: readonly Source[] = [
+  {
+    what: 'The scans',
+    from: 'OpenNeuro, dataset ds003563',
+    url: 'https://openneuro.org/datasets/ds003563',
+  },
+  {
+    what: 'Who was scanned, and how',
+    from: 'Lüsebrink and others, Comprehensive ultrahigh resolution whole brain in vivo MRI dataset as a human phantom, Scientific Data, 2021',
+    url: 'https://doi.org/10.1038/s41597-021-00923-w',
+  },
+  {
+    what: 'The arteries of the brain',
+    from: 'OpenStax, Anatomy and Physiology, section 20.5',
+    url: `${BOOK}/20-5-circulatory-pathways`,
+  },
+  ...(
+    [
+      ['The ring at the base', 'Circle of Willis', 'Circle_of_Willis'],
+      ['The middle pair', 'Middle cerebral artery', 'Middle_cerebral_artery'],
+      ['The front pair', 'Anterior cerebral artery', 'Anterior_cerebral_artery'],
+      ['The rear pair', 'Posterior cerebral artery', 'Posterior_cerebral_artery'],
+      ['The piercing arteries', 'Lenticulostriate arteries', 'Lenticulostriate_arteries'],
+      [
+        'Why fresh blood shines',
+        'Magnetic resonance angiography',
+        'Magnetic_resonance_angiography',
+      ],
+      ['How much blood the brain gets', 'Cerebral circulation', 'Cerebral_circulation'],
+    ] as const
+  ).map(([what, name, page]) => ({ what, from: `Wikipedia, ${name}`, url: `${WIKI}/${page}` })),
+];

@@ -30,7 +30,7 @@ which.
 |---|---|---|---|
 | **Heme** | A protein viewer with PyMOL's command language, selections, structure analysis and figure export. Takes a student from "I have a PDB ID" to a figure for a lab report. | [heme-3mu.pages.dev](https://heme-3mu.pages.dev) | [`heme/`](heme) (submodule → [s4njee/heme](https://github.com/s4njee/heme)) |
 | **Mesoscale** | Twenty-nine places inside cells and four biochemical reactions, drawn at true scale and true crowding, most of them moving. | [mesoscale.mk7s.dev](https://mesoscale.mk7s.dev) | [`mesoscale/`](mesoscale) |
-| **Tomo** | A torso, a brain, one person’s nerve fibres, a spine and its nerve roots from real CT and MRI scans, to peel, pull apart and cut. | [scans.mk7s.dev](https://scans.mk7s.dev) | [`tomo/`](tomo) |
+| **Tomo** | A torso, a brain and its arteries, one person’s nerve fibres, a spine, its nerve roots and two pairs of lungs from real CT and MRI scans, to peel, pull apart and cut. | [scans.mk7s.dev](https://scans.mk7s.dev) | [`tomo/`](tomo) |
 
 ### Heme
 
@@ -55,12 +55,14 @@ where a structure does not exist, the page says so.
 
 Real scans to turn, peel layer by layer, pull apart and cut: a woman's torso from a CT, a donated
 brain from an MRI that took about a hundred hours, the nerve fibres measured in one living person,
-with the places where they cross, a man's lower spine with every projection of its vertebrae, and
-the roots at the end of a volunteer's spinal cord. A sixth, a beating heart from an MRI film, isn't
-on the site, but it is in the source and shows when you run it yourself.
+with the places where they cross, a man's lower spine with every projection of its vertebrae, the
+roots at the end of a volunteer's spinal cord, two patients' lungs side by side, and the arteries
+of a living man's brain with the way the blood takes through them. An eighth, a beating heart from an
+MRI film, isn't on the site, but it is in the source and shows when you run it yourself.
 The shapes come from the scans and not from drawings, and a cut always shows the scan behind them.
 The brain can be turned to glass, which lights up its main nerve fibres. Those are an average of 39
-other people, fitted to the same shape. For learning, not for diagnosis.
+other people, fitted to the same shape. For learning, not for diagnosis: which lungs are called
+clearer and which ill, and the names of the arteries, were chosen by AI and not checked by a doctor.
 [Its README](tomo/README.md) tells in detail how the brain was made, and how sure each thing is.
 
 ## Running them
@@ -112,8 +114,12 @@ names its sources:
   spine is patient 5 of [SPIDER](https://zenodo.org/records/10159290) by van der Graaf and others (CC
   BY 4.0). The nerve roots are volunteer 4 of the
   [lumbosacral set](https://doi.org/10.6084/m9.figshare.c.7372564) of Fudan University by Liu, Zhang
-  and others (CC BY 4.0, by the dataset's own description file). All were changed, as Tomo's README
-  describes.
+  and others (CC BY 4.0, by the dataset's own description file). The lungs are persons 4 and 19 of
+  [AeroPath](https://zenodo.org/records/10069289) by Støverud, Bouget and others (CC BY 4.0). The
+  arteries are from [OpenNeuro ds003563](https://openneuro.org/datasets/ds003563) by Lüsebrink and
+  others (CC0). The nerve fibres measured in one person are from
+  [OpenNeuro ds004666](https://openneuro.org/datasets/ds004666) (CC0). All were changed, as Tomo's
+  README describes.
 - Full lists for Heme and Mesoscale, with the licence of every third-party component, are in
   their `public/licenses.txt` and `docs/`.
 

@@ -15,6 +15,10 @@ export interface Part {
   readonly cut: boolean;
   /** For a nerve root: how many mm of it were followed on the scan, and how many were filled in. */
   readonly way?: readonly [number, number];
+  /** For airways: how long all their branches are together, in mm, and how many ends they have. */
+  readonly tubes?: { readonly mm: number; readonly ends: number };
+  /** For arteries: how thick the thinnest and the thickest stretches are, in mm. */
+  readonly wide?: readonly [number, number];
   /** Four numbers for each corner: left, up and front in 1/20 mm from the middle, and nothing. */
   readonly at: Int16Array;
   /** Which way is out, and how much light gets there, up to 127. */

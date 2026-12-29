@@ -55,7 +55,16 @@ function arrays(path: string): Record<string, { data: Buffer; shape: number[] }>
 /** How many triangles a part gets. The brain is all folds, so its parts need more for their size. */
 const goalOf = (name: string, cm3: number): number => {
   if (beat) return Math.max(4000, 1500 * Math.sqrt(cm3));
+  // Two people at once. The airways are thin and long, so their size says little.
+  if (/^air_vessels_/.test(name)) return 42_000;
+  if (/^air_lung_/.test(name)) return 9000;
+  if (/^air_cloud_/.test(name)) return Math.max(600, 2600 * Math.sqrt(cm3));
+  if (/^air_(upper|middle|lower)_/.test(name)) return 7000 * Math.sqrt(cm3);
+  if (/^air_/.test(name)) return 3000;
   if (mm > 1) return Math.max(1200, 420 * Math.sqrt(cm3));
+  if (name === 'arteries_brain') return 90_000;
+  // Long thin tubes: what counts is how long they are.
+  if (/^arteries_/.test(name)) return 34 * (facts[name]!.tubes as { mm: number }).mm + 1500;
   if (name === 'roots_threads') return 110_000;
   if (/^roots_[LS]\d/.test(name)) return 3200;
   if (/^white_/.test(name)) return 62_000;

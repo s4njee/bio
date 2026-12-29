@@ -19,8 +19,8 @@ export function ShareDialog(props: { onClose: () => void }) {
   return (
     <Dialog title="Share a link" open wide onClose={() => props.onClose()}>
       <p>
-        It opens the scan peeled, cut and coloured just as now. The view from which you look isn’t
-        in it. Nothing is stored anywhere but in the link.
+        It opens the scan peeled, cut and coloured just as now, and turned the way you have turned
+        it. Nothing is stored anywhere but in the link.
       </p>
       <div class="link-row">
         <input

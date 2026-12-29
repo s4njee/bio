@@ -20,7 +20,7 @@ export const KEYS: readonly (readonly [string, string])[] = [
   ['Cut from above, front or side', '1, 2 or 3'],
   ['Move the cut', 'Page Up or Page Down'],
   ['Pull apart, or together', 'P'],
-  ['Nerve fibres on or off, in a brain', 'N'],
+  ['Nerve fibres or blood flow on or off, in a brain', 'N'],
   ['Where fibres cross, one direction or all', 'X'],
   ['Stop the heart, or let it beat', 'Space'],
   ['Show the picked part alone', 'A'],

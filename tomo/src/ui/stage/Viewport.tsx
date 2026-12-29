@@ -1,4 +1,4 @@
-import { createEffect, createSignal, onSettled, Show, untrack } from 'solid-js';
+import { createEffect, createMemo, createSignal, For, onSettled, Show, untrack } from 'solid-js';
 import { familyOf, nameOf } from '../../body/families';
 import { Color, Vector3 } from 'three';
 import type { Body } from '../../body/load';
@@ -103,10 +103,15 @@ export function Viewport() {
   const app = useApp();
   let host!: HTMLDivElement;
   let note!: HTMLDivElement;
+  let names!: HTMLDivElement;
   let engine: BodyEngine | null = null;
   let picture: HTMLCanvasElement | null = null;
   let drawn = '';
   const [isTurned, setTurned] = createSignal(false);
+  const noteTurned = (on: boolean) => {
+    setTurned(on);
+    app.noteTurned(on);
+  };
   const step = () => app.subject().steps[app.look().step]!;
 
   const paint = (look: Look, scan: Slicer, way: Way) => {
@@ -149,6 +154,29 @@ export function Viewport() {
       context.globalCompositeOperation = 'source-over';
     }
   };
+
+  /** Above the middle of what belongs to each person. */
+  const heads = createMemo(() => {
+    const body = app.body();
+    if (!body) return [];
+    const [x, , z] = body.size.map((n) => (n * body.mm) / 2) as [number, number, number];
+    return (app.subject().people ?? []).map(({ id, name }) => {
+      const own = body.parts.filter((part) => part.id.endsWith(`_${id}`));
+      const low = Math.min(...own.map((part) => part.low[0]!));
+      const high = Math.max(...own.map((part) => part.high[0]!));
+      const top = Math.max(...own.map((part) => part.high[2]!));
+      return { name, at: [x - (low + high) / 2, top - z + 16, 0] as const };
+    });
+  });
+  const nameThem = () => {
+    if (!engine) return;
+    untrack(heads).forEach(({ at }, i) => {
+      const { x, y } = engine!.onScreen(at, 0.75);
+      const label = names.children[i] as HTMLElement | undefined;
+      if (label) label.style.transform = `translate(${x}px, ${y}px) translate(-50%, -100%)`;
+    });
+  };
+  createEffect(heads, () => nameThem(), { defer: true });
 
   const show = (instantly = false) => {
     const { body, scan, bundles } = app.parts();
@@ -210,7 +238,8 @@ export function Viewport() {
         onDoubleClick: (id) => {
           if (id && !id.startsWith('spot-')) app.choose(id, { isNear: true });
         },
-        onTurned: () => setTurned(true),
+        onTurned: () => noteTurned(true),
+        onDrawn: nameThem,
         onMoment(moment) {
           app.setMoment(moment);
           const { body, scan } = app.parts();
@@ -232,6 +261,7 @@ export function Viewport() {
       return;
     }
     engine.useLens(untrack(app.hasLens));
+    engine.setWarmth(untrack(app.warmth));
     engine.run(untrack(app.isRunning));
     app.attach(engine, show);
     fill();
@@ -253,7 +283,10 @@ export function Viewport() {
     else engine.fit(true);
     if (look.spots) engine.faceSpots(true);
     if ((look.family || look.single) && !look.cut) app.approach();
-    setTurned(false);
+    // Last of all: a link may say where to stand, and it outranks the framing above.
+    const asked = app.takeAskedView();
+    if (asked) engine.setView(asked);
+    noteTurned(!!asked);
   };
   const stop = () => {
     app.attach(null);
@@ -281,7 +314,7 @@ export function Viewport() {
       app.approach();
     } else if (cut) engine?.face(cut);
     else engine?.fit();
-    setTurned(false);
+    noteTurned(false);
   };
 
   return (
@@ -292,6 +325,12 @@ export function Viewport() {
         role="img"
         aria-label={`${app.subject().whose} ${app.subject().what} in 3D. ${app.seen().name}. ${app.seen().text}`}
       />
+      <div ref={names} class="scene-labels">
+        <For each={heads()}>{({ name }) => <span data-tone="strong">{name}</span>}</For>
+      </div>
+      <Show when={app.subject().people}>
+        <p class="stage-warning">Not a diagnosis. This page was made by AI.</p>
+      </Show>
       <div ref={note} class="hover-note" hidden />
       <Show when={!app.body() && !app.trouble()}>
         <p class="loading" role="status">
@@ -328,10 +367,12 @@ export function Viewport() {
           >
             <span class="fibre-dot" />
             {app.fibreTrouble()
-              ? 'The fibres didn’t load. Try again'
+              ? `${app.subject().fibres?.name ? 'That' : 'The fibres'} didn’t load. Try again`
               : app.look().hasFibres && !app.fibres()
-                ? 'Loading the fibres'
-                : 'Nerve fibres'}
+                ? app.subject().fibres?.name
+                  ? 'Loading'
+                  : 'Loading the fibres'
+                : (app.subject().fibres?.name ?? 'Nerve fibres')}
           </button>
           <Show when={app.subject().spotsAt}>
             <button type="button" class="button" onClick={() => app.showSpots('one')}>

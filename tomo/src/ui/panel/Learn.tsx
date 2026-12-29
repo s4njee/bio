@@ -1,5 +1,6 @@
 import { createEffect, createMemo, createSignal, For, Match, Show, Switch } from 'solid-js';
 import { GLOSSARY } from '../../learn/glossary';
+import { NOT_A_DIAGNOSIS } from '../../body/airways';
 import { useApp } from '../../state/app';
 import { Button } from '../primitives/Button';
 import { Text } from './Term';
@@ -17,7 +18,10 @@ export function Learn() {
     <Show when={app.tour() === null} fallback={<Tour />}>
       <div class="card-stack">
         <section>
-          <h2>A tour through one {app.subject().what}</h2>
+          <h2>
+            A tour through{' '}
+            {app.subject().people ? 'two pairs of lungs' : `one ${app.subject().what}`}
+          </h2>
           <p>
             {app.subject().tour.length} short steps. You don’t need to know anything about bodies or
             scans.
@@ -47,6 +51,12 @@ export function Learn() {
             </Match>
             <Match when={app.look().scan === 'roots'}>
               <RootCredit />
+            </Match>
+            <Match when={app.look().scan === 'airways'}>
+              <AirwayCredit />
+            </Match>
+            <Match when={app.look().scan === 'arteries'}>
+              <ArteryCredit />
             </Match>
           </Switch>
           <p>
@@ -178,6 +188,54 @@ const RootCredit = () => (
       Changed or made here: the lower sac, the threads without a name, and the way of the roots
       below the fine slices. In the 3D model of the collection that way is one smooth curve, which
       leaves the sac at S1 and S2.
+    </p>
+  </>
+);
+
+const ArteryCredit = () => (
+  <>
+    <p>
+      One healthy man, born in 1982, who agreed in writing that all his data may be public. He was
+      scanned many times in Magdeburg, Germany. Falk Lüsebrink and others shared the scans as
+      OpenNeuro dataset ds003563, under{' '}
+      <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">
+        CC0
+      </a>
+      , so they are free for any use.
+    </p>
+    <p>
+      Theirs are the scans, two of the blood with points 0.25 and 0.15 mm apart and one of the whole
+      head. A camera followed every small movement of his head while he was scanned.
+    </p>
+    <p>
+      Made here: the outlines, the lines through the arteries, their names and their thickness. None
+      of that came with the scans.
+    </p>
+  </>
+);
+
+const AirwayCredit = () => (
+  <>
+    <p>
+      <strong>{NOT_A_DIAGNOSIS}</strong>
+    </p>
+    <p>
+      Persons 4 and 19 of the 27 in the AeroPath collection of St. Olavs hospital in Trondheim,
+      Norway. All were patients of 52 to 84 years who were being examined for lung cancer, and
+      agreed in writing. Karen-Helene Støverud and others put it together. The files don’t say what
+      either person had. It is under the licence{' '}
+      <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">
+        CC BY 4.0
+      </a>
+      , which allows this use.
+    </p>
+    <p>
+      Theirs are the scans and the outlines of the airways and of the lungs. A lung doctor checked
+      the airways for the collection.
+    </p>
+    <p>
+      Changed or made here: the outlines were smoothed, the airways were split and named by where
+      they go, and vessels and cloudy patches were found by a computer.
     </p>
   </>
 );

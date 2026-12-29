@@ -1,4 +1,5 @@
 import { For, Match, Switch } from 'solid-js';
+import { NOT_A_DIAGNOSIS } from '../../body/airways';
 import { SUBJECTS } from '../../body/subjects';
 import { useApp } from '../../state/app';
 import { Button } from '../primitives/Button';
@@ -29,6 +30,12 @@ export function Intro() {
           <Match when={app.look().scan === 'roots'}>
             <RootIntro />
           </Match>
+          <Match when={app.look().scan === 'airways'}>
+            <AirwayIntro />
+          </Match>
+          <Match when={app.look().scan === 'arteries'}>
+            <ArteryIntro />
+          </Match>
         </Switch>
         <div class="button-row">
           <Button primary onClick={() => app.startTour()}>
@@ -38,7 +45,7 @@ export function Intro() {
       </section>
       <Singles />
       <section>
-        <h3>{SUBJECTS.length === 5 ? 'Five' : 'Six'} scans</h3>
+        <h3>{['Five', 'Six', 'Seven', 'Eight'][SUBJECTS.length - 5]} scans</h3>
         <div class="ideas">
           <For each={SUBJECTS}>
             {(one) => (
@@ -56,7 +63,7 @@ export function Intro() {
         </div>
       </section>
       <section>
-        <h3>Peel {app.look().scan === 'torso' ? 'her' : 'it'}</h3>
+        <h3>Peel {app.look().scan === 'torso' ? 'her' : app.subject().people ? 'them' : 'it'}</h3>
         <ol class="ideas">
           <For each={app.subject().steps}>
             {(step, i) => (
@@ -96,11 +103,107 @@ export function Intro() {
           <Match when={app.look().scan === 'roots'}>
             <RootMissing />
           </Match>
+          <Match when={app.look().scan === 'airways'}>
+            <AirwayMissing />
+          </Match>
+          <Match when={app.look().scan === 'arteries'}>
+            <ArteryMissing />
+          </Match>
         </Switch>
       </section>
     </div>
   );
 }
+
+const ArteryIntro = () => (
+  <>
+    <h2>The arteries of a living brain</h2>
+    <p>
+      <Text text="A healthy man lay still in one of the strongest [[mri|MRI]] scanners there are. No dye was used. What shines is his own [[time-of-flight|flowing blood]]." />
+    </p>
+    <p>
+      Eight metres of artery could be followed, down to half a millimetre. Peel off the brain, pull
+      the pairs apart, or let the blood run.
+    </p>
+  </>
+);
+
+const ArteryMissing = () => (
+  <ul class="plain-list">
+    <li>
+      The top of the brain and the lower part of the cerebellum. The scan is a block 78 mm high.
+      That is why many branches stop at the same height.
+    </li>
+    <li>
+      Most arteries. They go on dividing down to a hundredth of a millimetre. The scan shows them
+      down to about half a millimetre.
+    </li>
+    <li>
+      All veins. The blood in them has been in the scanner for a while, and no longer shines. A few
+      thin veins at the edge may have slipped in.
+    </li>
+    <li>
+      Names from an expert. Where one artery ends and the next begins was picked by hand for this
+      page, at the forks that anatomy books show. No doctor has checked it.
+    </li>
+    <li>
+      Every join. About 4 % of the length was filled in where an artery faded and came back, along
+      the brightest way between. A few pieces without a trace of a link were left out.
+    </li>
+    <li>
+      Exact thickness. The tubes were drawn as round as the scan allows, and the thinnest look
+      thicker than they are.
+    </li>
+    <li>The man’s face. It is in one of the scans, and was cut away before anything was drawn.</li>
+    <li>Real colours. They were chosen to tell the arteries apart.</li>
+  </ul>
+);
+
+const AirwayIntro = () => (
+  <>
+    <h2>Two pairs of real lungs</h2>
+    <p class="part-note" role="note">
+      {NOT_A_DIAGNOSIS}
+    </p>
+    <p>
+      <Text text="At the left are lungs that look clear, at the right lungs that are ill, each from a [[ct|CT]] of another person. They have the same scale and hang from the same height, at the fork of the windpipe. Peel them, pull them apart, or cut both at once and compare." />
+    </p>
+    <p>
+      “Clearer” doesn’t mean healthy. Everyone in this collection was being examined for lung
+      cancer. These lungs just show hardly any patches, and no band of liquid.
+    </p>
+  </>
+);
+
+const AirwayMissing = () => (
+  <ul class="plain-list">
+    <li>
+      The illness itself. The files don’t say what either person had, and we don’t guess. A scan is
+      one of many things that a doctor looks at.
+    </li>
+    <li>
+      Most of the airways. They go on forking down to a fraction of a millimetre. The scan shows
+      tubes down to about 1 to 2 mm.
+    </li>
+    <li>
+      A fair count. More branches at the right doesn’t mean that there are more. More of them could
+      be followed there.
+    </li>
+    <li>
+      The liquid behind the ill lungs as a shape. Nobody outlined it. You see it on the slices, best
+      with <em>Soft parts</em>.
+    </li>
+    <li>
+      Everything in the lungs that is smaller than about 5 mm and isn’t a tube. The patches show
+      only what is large.
+    </li>
+    <li>
+      Equal conditions. The blood in the left scan is much brighter, most likely from a contrast
+      dye. The two may also have breathed in more or less deeply.
+    </li>
+    <li>Real colours. They were chosen to tell the parts apart.</li>
+  </ul>
+);
 
 const TorsoIntro = () => (
   <>

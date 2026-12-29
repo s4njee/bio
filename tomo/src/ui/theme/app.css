@@ -555,6 +555,21 @@ button:disabled {
   background: var(--hover);
 }
 
+.light-slider {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 var(--space-6);
+  padding: 0 var(--space-6);
+  color: var(--text-muted);
+  font-size: var(--caption-size);
+}
+
+.light-slider input {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+}
+
 .sidebar h2 {
   display: flex;
   align-items: center;
@@ -729,6 +744,60 @@ select {
 .facts dd {
   color: var(--text-body);
   text-align: right;
+}
+
+/* The same part in two people */
+
+.compare {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.compare :is(th, td) {
+  padding: 3px 0;
+  color: var(--text-body);
+  font-weight: inherit;
+  text-align: right;
+}
+
+.compare th[scope='row'] {
+  color: var(--text-muted);
+  text-align: left;
+}
+
+.compare thead th {
+  color: var(--text-primary);
+}
+
+/* What the page must not be taken for. It stays while one looks around. */
+.stage-warning {
+  position: absolute;
+  top: var(--space-12);
+  left: var(--space-12);
+  max-width: calc(100% - 2 * var(--space-12));
+  padding: var(--space-4) var(--space-10);
+  border-radius: var(--radius-full);
+  background: color-mix(in srgb, var(--bg-elevated), transparent 20%);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  pointer-events: none;
+}
+
+/* On white lungs or bones the names of the sides would be lost. */
+.slice-side {
+  color: #fff;
+  text-shadow:
+    0 0 3px #000,
+    0 0 6px #000;
+}
+
+@media (max-width: 767px) {
+  .stage-warning {
+    top: var(--space-4);
+    left: var(--space-4);
+    padding: 1px var(--space-8);
+    font-size: 11px;
+  }
 }
 
 /* The 3D view */

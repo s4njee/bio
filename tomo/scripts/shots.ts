@@ -9,7 +9,11 @@ const take = async (name: string, link: string, width = 1440, height = 900) => {
   page.on('pageerror', (e) => console.log(name, String(e)));
   await page.goto(`http://localhost:5194/${link}`);
   await page.getByRole('slider', { name: 'Peel' }).waitFor();
-  if (link.includes('cut=')) await page.getByText(/^(Her|Their) left$/).waitFor();
+  if (link.includes('cut='))
+    await page
+      .getByText(/^(Her left|Their left|His left|Ill lungs)$/)
+      .first()
+      .waitFor();
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${folder}/${name}.png` });
   await page.close();
@@ -54,5 +58,19 @@ await Promise.all([
   take('roots-apart', '#/?scan=roots&peel=2&apart=100'),
   take('roots-cut', '#/?scan=roots&cut=top-557'),
   take('roots-phone', '#/?scan=roots', 390, 844),
+]);
+await Promise.all([
+  take('airways', '#/?scan=airways'),
+  take('airways-tree', '#/?scan=airways&peel=3'),
+  take('airways-patches', '#/?scan=airways&peel=2&part=air-cloud'),
+  take('airways-cut', '#/?scan=airways&cut=front-98'),
+  take('airways-phone', '#/?scan=airways', 390, 844),
+]);
+await Promise.all([
+  take('arteries', '#/?scan=arteries'),
+  take('arteries-ring', '#/?scan=arteries&peel=1&part=art-carotid'),
+  take('arteries-flow', '#/?scan=arteries&fibres=on'),
+  take('arteries-cut', '#/?scan=arteries&cut=top-103'),
+  take('arteries-phone', '#/?scan=arteries', 390, 844),
 ]);
 await browser.close();

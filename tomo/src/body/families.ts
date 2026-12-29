@@ -1,3 +1,5 @@
+import { ARTERY_FAMILIES, arteryNameOf } from './arteries.ts';
+import { AIRWAY_FAMILIES, airwayNameOf } from './airways.ts';
 import { BRAIN_FAMILIES, BRAIN_PARTS } from './brain.ts';
 import { HEART_FAMILIES } from './heart.ts';
 import { PERSON_FAMILIES } from './person.ts';
@@ -625,6 +627,8 @@ const ALL: readonly Family[] = [
   ...PERSON_FAMILIES,
   ...SPINE_FAMILIES,
   ...ROOT_FAMILIES,
+  ...AIRWAY_FAMILIES,
+  ...ARTERY_FAMILIES,
 ];
 const known = new Map<string, Family | undefined>();
 export function familyOf(id: string): Family | undefined {
@@ -693,7 +697,7 @@ export function nameOf(id: string): string {
   if (id === 'vertebrae_C2') return 'Axis, C2';
   const bone = /^vertebrae_([CTL]\d+)$/.exec(id);
   if (bone) return `Vertebra ${bone[1]}`;
-  const back = spineNameOf(id);
+  const back = spineNameOf(id) ?? airwayNameOf(id) ?? arteryNameOf(id);
   if (back) return back;
   if (NAMES[id]) return NAMES[id];
   if (BRAIN_PARTS[id]) return BRAIN_PARTS[id][0];

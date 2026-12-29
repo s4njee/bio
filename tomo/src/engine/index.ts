@@ -43,6 +43,8 @@ import { Fibres } from './fibres.ts';
 import { GRAIN, GRAIN_NORMAL, GRAIN_VERTEX, type Grain } from './grain.ts';
 import { SpotField } from './spots.ts';
 import { Lens } from './stage.ts';
+import { applyWarmth } from './warmth.ts';
+import type { View } from '../state/look.ts';
 
 /** Milliseconds for something to go, or to come back. */
 const FADE = 420;
@@ -81,6 +83,8 @@ export interface EngineEvents {
   onDoubleClick(id: string | null): void;
   onTurned(): void;
   onLost(): void;
+  /** A picture was drawn, so what floats over it may have to move. */
+  onDrawn?(): void;
   /** Another moment of the beat is there. */
   onMoment(moment: number): void;
 }
@@ -106,12 +110,12 @@ export class BodyEngine {
   private readonly scene = new Scene();
   private readonly camera = new PerspectiveCamera(26, 1, 0.5, 120);
   private readonly controls: OrbitControls;
-  private readonly lamp = new DirectionalLight('#fff4e8', 2.7);
+  readonly lamp = new DirectionalLight('#fff4e8', 2.7);
   private readonly rim = new DirectionalLight('#9db8ff', 1.1);
   private readonly body = new Group();
-  private readonly sky = new HemisphereLight('#ffeadb', '#4a3236', 1.25);
+  readonly sky = new HemisphereLight('#ffeadb', '#4a3236', 1.25);
   /** Hangs over the table, a little to the left of whoever looks. */
-  private readonly spot = new SpotLight('#ffdcb0', 0, 0, 0.5, 1, 1.6);
+  readonly spot = new SpotLight('#ffdcb0', 0, 0, 0.5, 1, 1.6);
   private readonly table: Mesh<BufferGeometry, MeshStandardMaterial>;
   private lens: Lens | null = null;
   private fibres: Fibres | null = null;
@@ -216,6 +220,8 @@ export class BodyEngine {
       this.isFitted = false;
       events.onTurned();
     });
+    // Again once it has come to rest, so that the address holds where one actually stopped.
+    this.controls.addEventListener('end', () => events.onTurned());
     this.watching = new ResizeObserver(() => {
       this.measure();
       if (this.isFitted) this.look(...this.angles, true);
@@ -727,6 +733,7 @@ export class BodyEngine {
       }
     }
     this.draw();
+    this.events.onDrawn?.();
     if (this.pointer) {
       const { x, y } = this.pointer;
       const id = this.whatIsAt(x, y);
@@ -789,7 +796,7 @@ export class BodyEngine {
       this.scene,
       camera,
       this.focus,
-      0.55 + 1.2 * this.apart + 0.9 * this.glass.value,
+      (this.setting.sharp ?? 0.55) + 1.2 * this.apart + 0.9 * this.glass.value,
       blur,
       this.glass.value * (this.setting.glow ?? 1),
     );
@@ -808,9 +815,61 @@ export class BodyEngine {
     table.visible = this.camera.position.y > table.position.y + 0.3;
   }
 
+  /**
+   * Where a place in the scan is on the screen, in pixels. In mm from the middle: left, up, front.
+   * It goes up by `lift` when all is pulled apart.
+   */
+  onScreen(place: readonly [number, number, number], lift = 0): { x: number; y: number } {
+    const at = new Vector3(...place).divideScalar(this.setting.unit);
+    at.y += lift * this.apart;
+    const { x, y } = at.project(this.camera);
+    const { clientWidth, clientHeight } = this.host;
+    return { x: ((x + 1) / 2) * clientWidth, y: ((1 - y) / 2) * clientHeight };
+  }
+
+  setWarmth(kelvin: number): void {
+    applyWarmth(this, kelvin);
+    this.schedule();
+  }
+
   useLens(on: boolean): void {
     this.isLensWanted = on;
     this.schedule();
+  }
+
+  /** Where the eye stands and what it looks at, in plain numbers. Nothing if the page chose it. */
+  view(): View | null {
+    if (this.isFitted) return null;
+    // On the way somewhere, what counts is where it leads.
+    const eye = this.flight?.end ?? this.camera.position;
+    const at = this.flight?.to ?? this.controls.target;
+    const from = eye.clone().sub(at);
+    const far = Math.max(from.length(), 1e-4);
+    const { x, y, z } = at;
+    return {
+      turn: (Math.atan2(from.x, from.z) * 180) / Math.PI,
+      tip: (Math.asin(Math.max(-1, Math.min(1, from.y / far))) * 180) / Math.PI,
+      far,
+      at: [x, y, z],
+    };
+  }
+
+  /** Puts the eye back where a link says, without a flight. */
+  setView(view: View): void {
+    const turn = (view.turn * Math.PI) / 180;
+    const tip = (view.tip * Math.PI) / 180;
+    const at = new Vector3(...view.at);
+    const eye = new Vector3(
+      Math.sin(turn) * Math.cos(tip),
+      Math.sin(tip),
+      Math.cos(turn) * Math.cos(tip),
+    )
+      .multiplyScalar(view.far)
+      .add(at);
+    this.fly(eye, at, true);
+    this.isFitted = false;
+    // Say where it has landed, as turning and zooming do, so the address keeps the view.
+    this.events.onTurned();
   }
 
   /** What to look at: the picked part, or whatever is in the middle of the picture. */

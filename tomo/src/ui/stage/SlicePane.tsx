@@ -65,7 +65,7 @@ export function SlicePane() {
     const spot = app.isShadow() ? null : at(event);
     setUnder(
       spot &&
-        (app.look().scan === 'torso'
+        (app.subject().kind === 'ct'
           ? `${spot.id ? nameOf(spot.id) : guess(spot.hu)}, ${String(spot.hu).replace('-', '−')} HU`
           : spot.id
             ? nameOf(spot.id)

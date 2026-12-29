@@ -4,7 +4,8 @@ import type { Way, WindowId } from '../body/scan.ts';
 import { isOfVertebra } from '../body/spine.ts';
 import { subjectOf } from '../body/subjects.ts';
 
-export type ScanId = 'torso' | 'brain' | 'heart' | 'fibres' | 'spine' | 'roots';
+export type ScanId =
+  'torso' | 'brain' | 'heart' | 'fibres' | 'spine' | 'roots' | 'airways' | 'arteries';
 
 /** All that can be set, and all that a link keeps. */
 export interface Look {
@@ -91,7 +92,62 @@ export function flipped(look: Look, ids: readonly string[], on: boolean): Readon
   return flips;
 }
 
-export function writeLink(look: Look): string {
+/**
+ * Where one stands to look, and which way one faces.
+ *
+ * It is kept apart from `Look` on purpose. `Look` is compared whole, and changes only when
+ * something is chosen; this changes on every frame of a turn, and nothing should be redrawn
+ * because of it.
+ *
+ * `turn` and `tip` are in degrees: `turn` around her, `tip` above or below. `far` is how far
+ * away the eye is, and `at` is the point it looks at.
+ */
+export interface View {
+  readonly turn: number;
+  readonly tip: number;
+  readonly far: number;
+  readonly at: readonly [number, number, number];
+}
+
+/** Numbers short enough to read in a link, and still fine enough to land in the same place. */
+const round = (x: number, places: number) => {
+  const step = 10 ** places;
+  return String(Math.round(x * step) / step);
+};
+
+/** Commas come back from a link as %2C, so the parts are kept apart by an underscore. */
+const JOIN = '_';
+
+const writeView = (view: View): string =>
+  [round(view.turn, 1), round(view.tip, 1), round(view.far, 2)].join(JOIN);
+
+const writeAt = (at: View['at']): string => at.map((x) => round(x, 2)).join(JOIN);
+
+const numbers = (text: string | null, many: number): number[] | null => {
+  if (!text) return null;
+  const parts = text.split(JOIN).map(Number);
+  return parts.length === many && parts.every(Number.isFinite) ? parts : null;
+};
+
+const turnOf = (x: number) => ((((x + 180) % 360) + 360) % 360) - 180;
+
+/** The view a link carries, if it carries one that can be used. */
+export function readView(hash: string): View | null {
+  const query = new URLSearchParams(hash.split('?')[1] ?? '');
+  const view = numbers(query.get('view'), 3);
+  if (!view) return null;
+  const [turn, tip, far] = view as [number, number, number];
+  const at = numbers(query.get('at'), 3) ?? [0, 0, 0];
+  return {
+    turn: turnOf(turn),
+    // The controls themselves never go over the top, so a link cannot send them there.
+    tip: Math.max(-89, Math.min(89, tip)),
+    far: Math.max(2.5, Math.min(70, far)),
+    at: [at[0]!, at[1]!, at[2]!],
+  };
+}
+
+export function writeLink(look: Look, view?: View | null): string {
   const { start } = subjectOf(look.scan);
   const query = new URLSearchParams();
   // The torso was here first, and its links go without a name.
@@ -111,7 +167,13 @@ export function writeLink(look: Look): string {
   if (look.cut) query.set('cut', `${look.cut}-${look.at[look.cut]}`);
   if (look.window !== start.window) query.set('light', look.window);
   if (look.isTinted) query.set('colours', 'on');
+  if (view) {
+    query.set('view', writeView(view));
+    // Nearly always the middle of her, so it is only worth saying when it is not.
+    if (view.at.some((x) => Math.abs(x) >= 0.005)) query.set('at', writeAt(view.at));
+  }
   const text = query.toString();
+  // URLSearchParams escapes the underscore's neighbours, never the underscore itself.
   return text ? `#/?${text}` : '#/';
 }
 
@@ -120,7 +182,16 @@ const whole = (text: string | null | undefined, most: number) => {
   return text && Number.isFinite(n) ? Math.max(0, Math.min(most, Math.round(n))) : null;
 };
 
-const SCANS: readonly ScanId[] = ['torso', 'brain', 'heart', 'fibres', 'spine', 'roots'];
+const SCANS: readonly ScanId[] = [
+  'torso',
+  'brain',
+  'heart',
+  'fibres',
+  'spine',
+  'roots',
+  'airways',
+  'arteries',
+];
 
 /** Takes what can be used, and leaves the rest as it is at the start. */
 export function readLink(hash: string): Look {

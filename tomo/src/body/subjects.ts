@@ -1,4 +1,6 @@
 import {
+  AIRWAY_SOURCES,
+  ARTERY_SOURCES,
   BRAIN_SOURCES,
   HEART_SOURCES,
   PERSON_SOURCES,
@@ -8,6 +10,8 @@ import {
   SPINE_SOURCES,
 } from '../learn/sources.ts';
 import {
+  AIRWAY_TOUR,
+  ARTERY_TOUR,
   BRAIN_TOUR,
   HEART_TOUR,
   PERSON_TOUR,
@@ -17,6 +21,8 @@ import {
   type TourStep,
 } from '../learn/tour.ts';
 import type { Look, ScanId } from '../state/look.ts';
+import { AIRWAY_FAMILIES, AIRWAY_GROUPS, AIRWAY_STEPS, PEOPLE } from './airways.ts';
+import { ARTERY_FAMILIES, ARTERY_GROUPS, ARTERY_STEPS } from './arteries.ts';
 import { BRAIN_FAMILIES, BRAIN_GROUPS, BRAIN_STEPS } from './brain.ts';
 import { FAMILIES, type Family, type Group, GROUPS, type Step, STEPS } from './families.ts';
 import { HEART_FAMILIES, HEART_GROUPS, HEART_STEPS } from './heart.ts';
@@ -24,6 +30,9 @@ import { PERSON_FAMILIES, PERSON_GROUPS, PERSON_STEPS } from './person.ts';
 import { ROOT_FAMILIES, ROOT_GROUPS, ROOT_STEPS } from './roots.ts';
 import { SPINE_FAMILIES, SPINE_GROUPS, SPINE_STEPS, VERTEBRAE } from './spine.ts';
 import {
+  AIRWAY_WINDOWS,
+  ARTERY_WINDOWS,
+  arteryBrightnessOf,
   BRAIN_WINDOWS,
   brightnessOf,
   HEART_WINDOWS,
@@ -57,6 +66,8 @@ export interface Setting {
   /** How much darker it gets, and how much glows, when something turns to glass. */
   readonly dim?: number;
   readonly glow?: number;
+  /** How deep the sharp part of the picture is, before the lens blurs. */
+  readonly sharp?: number;
   /** The long axis around which the strands on the muscle wind, to the left, up and to the front. */
   readonly axis?: readonly [number, number, number];
   /** What the glass looks like, and how much of it one sees. Else it is cool and thin. */
@@ -74,7 +85,7 @@ export interface Subject {
   /** What to call all of it in a sentence. */
   readonly what: string;
   /** Whose it is, at the beginning of a sentence. */
-  readonly whose: 'Her' | 'A person’s';
+  readonly whose: 'Her' | 'A person’s' | 'A man’s' | 'Two people’s';
   readonly families: readonly Family[];
   readonly groups: readonly Group[];
   readonly steps: readonly Step[];
@@ -88,10 +99,17 @@ export interface Subject {
   readonly yardstick?: string;
   /** The vertebrae that can be looked at one by one. */
   readonly singles?: readonly string[];
+  /** Whose parts are whose, if there is more than one person. Their names float above them. */
+  readonly people?: readonly { readonly id: string; readonly name: string }[];
   /** What has no name on a slice and is darker than this is liquid. */
   readonly liquidBelow?: number;
   /** The nerve fibres, if there are any: what one sees, and whether they are this person's own. */
-  readonly fibres?: { readonly text: string; readonly isOwn: boolean };
+  readonly fibres?: {
+    readonly text: string;
+    readonly isOwn: boolean;
+    /** What the lines are, where they aren’t nerve fibres. */
+    readonly name?: string;
+  };
   /** The slice from the front on which each spot shows its directions. */
   readonly spotsAt?: number;
   /** From where it can be cut. */
@@ -361,10 +379,104 @@ export const ROOTS: Subject = {
   ends: { top: ['Below', 'Above'], front: ['Back', 'Front'], side: ['Right', 'Left'] },
 };
 
+export const AIRWAYS: Subject = {
+  id: 'airways',
+  name: 'Lungs',
+  line: 'CTs of two people side by side: clearer lungs and ill lungs',
+  folder: 'airways/',
+  kind: 'ct',
+  what: 'lungs',
+  families: AIRWAY_FAMILIES,
+  groups: AIRWAY_GROUPS,
+  steps: AIRWAY_STEPS,
+  windows: AIRWAY_WINDOWS,
+  start: { ...START, scan: 'airways', at: { top: 115, front: 98, side: 80 }, window: 'lung' },
+  tour: AIRWAY_TOUR,
+  sources: AIRWAY_SOURCES,
+  setting: {
+    unit: 62,
+    high: 5.6,
+    wide: 11,
+    moreHigh: 2.4,
+    moreWide: 3.6,
+    turn: 0.1,
+    tip: 0.08,
+    cutHigh: 5.2,
+    cutWide: 12.6,
+    isStaged: true,
+    dim: 0.15,
+    glow: 0.25,
+    glass: { color: '#8fcaff', much: 1.7 },
+  },
+  brightnessOf,
+  ...THEIRS,
+  whose: 'Two people’s',
+  people: PEOPLE,
+  edges: {
+    top: ['Clearer lungs', 'Ill lungs'],
+    front: ['Clearer lungs', 'Ill lungs'],
+    side: ['Front', 'Back'],
+  },
+  ends: {
+    top: ['Below', 'Above'],
+    front: ['Back', 'Front'],
+    side: ['Clearer lungs', 'Ill lungs'],
+  },
+};
+
 /** Set in vite.config.ts: scans that this build leaves out. A link to one opens the torso. */
 const hidden = (import.meta.env as { readonly HIDDEN?: readonly ScanId[] }).HIDDEN ?? [];
 
-export const SUBJECTS: readonly Subject[] = [TORSO, BRAIN, HEART, PERSON, SPINE, ROOTS].filter(
-  ({ id }) => !hidden.includes(id),
-);
+export const ARTERIES: Subject = {
+  id: 'arteries',
+  name: 'Arteries',
+  line: 'The arteries of a living brain, seen by the blood that runs in them',
+  folder: 'arteries/',
+  kind: 'mri',
+  what: 'brain',
+  families: ARTERY_FAMILIES,
+  groups: ARTERY_GROUPS,
+  steps: ARTERY_STEPS,
+  windows: ARTERY_WINDOWS,
+  start: { ...START, scan: 'arteries', at: { top: 103, front: 212, side: 133 }, window: 'all' },
+  tour: ARTERY_TOUR,
+  sources: ARTERY_SOURCES,
+  setting: {
+    ...BRAIN.setting,
+    turn: 0.62,
+    tip: 0.2,
+    moreHigh: 2.4,
+    moreWide: 3,
+    sharp: 1.5,
+    dim: 0.25,
+    glow: 0.35,
+    glass: { color: '#8fb8e8', much: 1 },
+  },
+  brightnessOf: arteryBrightnessOf,
+  yardstick: 'the brain',
+  fibres: {
+    name: 'Blood flow',
+    text: 'From the neck to the tips. The way is real, the speed is not.',
+    isOwn: false,
+  },
+  ...THEIRS,
+  whose: 'A man’s',
+  edges: {
+    top: ['His right', 'His left'],
+    front: ['His right', 'His left'],
+    side: ['Front', 'Back'],
+  },
+  ends: { top: ['Below', 'Above'], front: ['Back', 'Front'], side: ['Right', 'Left'] },
+};
+
+export const SUBJECTS: readonly Subject[] = [
+  TORSO,
+  BRAIN,
+  HEART,
+  PERSON,
+  SPINE,
+  ROOTS,
+  AIRWAYS,
+  ARTERIES,
+].filter(({ id }) => !hidden.includes(id));
 export const subjectOf = (id: ScanId): Subject => SUBJECTS.find((one) => one.id === id) ?? TORSO;

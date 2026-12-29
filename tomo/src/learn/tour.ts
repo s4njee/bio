@@ -467,3 +467,137 @@ export const ROOT_TOUR: readonly TourStep[] = [
     look: { cut: 'side', at: { top: 557, front: 90, side: 100 } },
   },
 ];
+
+export const AIRWAY_TOUR: readonly TourStep[] = [
+  {
+    title: 'Two people, side by side',
+    text: [
+      'At the left are lungs that look clear. At the right are lungs that are ill. Both come from real [[ct|CT]] scans, at the same scale, lined up where the windpipe forks. The outer skin of the lungs is made of glass here.',
+      'This is not a diagnosis. AI made this page and chose which lungs to call clearer and which ill. No doctor has checked it. Both people were being examined for lung cancer, so please don’t take the clearer lungs for healthy ones.',
+    ],
+    look: {},
+  },
+  {
+    title: 'A tree upside down',
+    text: [
+      'These are only the airways. The [[bronchus|windpipe]] forks, each branch forks again, and so on, about 23 times, until the air reaches the [[alveolus|air sacs]]. The scan shows the first of these forks. The rest is too fine for it.',
+    ],
+    look: { step: 3 },
+    question: {
+      ask: 'The ill lungs show more branches: 187 ends against 107. Are there more?',
+      answer:
+        'Very likely not. It only means that more could be followed on that scan. In both people the airways go on far beyond what you see.',
+    },
+  },
+  {
+    title: 'Five lobes, five colours',
+    text: [
+      'Each colour goes to one lobe. The right lung has three, the left has two. Now the branch to the right middle lobe is lit. It runs forward.',
+      'The colours were given by where a branch goes. On the slices they keep to their side of the thin lines between the lobes.',
+    ],
+    look: { step: 3, family: 'air-middle-right' },
+  },
+  {
+    title: 'Where blood meets air',
+    text: [
+      'The red tubes are vessels. An [[artery]] runs beside nearly every airway. So blood and air arrive at the same place, and only a very thin wall is left between them there.',
+    ],
+    look: { step: 1 },
+  },
+  {
+    title: 'The same cut through both',
+    text: [
+      'One [[slice]] goes through both chests from side to side. In the lungs at the left all is evenly dark, with bright vessels in it. At the right there are grey and white areas where air should be.',
+      'Move the slider under the slice to go from the back to the front.',
+    ],
+    look: { cut: 'front' },
+  },
+  {
+    title: 'Water beside the lung',
+    text: [
+      'Another [[window]], and a cut straight across. The lungs are black now. Behind the ill ones lies a band of even grey on both sides, between the lung and the ribs. It is as bright as water. A little liquid is always there, but not this much. It takes room from the lung.',
+    ],
+    look: { cut: 'top', window: 'soft' },
+    question: {
+      ask: 'Why does the liquid lie at the back?',
+      answer: 'People lie on their back in the scanner, and liquid runs to the lowest place.',
+    },
+  },
+  {
+    title: 'Where the air is missing',
+    text: [
+      'These patches were marked by one rule in both people: much brighter than lung, and not a vessel. In the ill lungs they fill about 170 ml, as much as a teacup. In the clearer ones it is one spot of about 1 ml beside the heart.',
+      'What fills them, the scan doesn’t say. It could be an infection, water, blood or something else. A doctor would ask the patient, look at older scans and take samples.',
+    ],
+    look: { step: 2, family: 'air-cloud' },
+  },
+];
+
+export const ARTERY_TOUR: readonly TourStep[] = [
+  {
+    title: 'Blood that shines',
+    text: [
+      'These are the arteries of a healthy man’s brain. Nobody cut and nobody injected a dye. In this kind of [[mri|MRI]] [[time-of-flight|fresh blood]] is bright by itself.',
+      'The glass around them is his own brain.',
+    ],
+    look: {},
+  },
+  {
+    title: 'What the scanner saw',
+    text: [
+      'One [[slice]] straight across. The white lines and dots are arteries. The brain is an even grey, because this scan only cares about blood.',
+      'Move the slider under the slice and watch the dots wander. A computer followed them from slice to slice.',
+    ],
+    look: { cut: 'top', at: { top: 103, front: 212, side: 133 } },
+    question: {
+      ask: 'Why are the veins not white, too?',
+      answer:
+        'The blood in them has been in the block for a while. It was hit by as many pulses as the brain around it, so it has turned dark like the brain.',
+    },
+  },
+  {
+    title: 'Three ways in',
+    text: [
+      'Two carotids at the front, lit now, and one basilar artery at the back, in green. All the blood for the brain comes through them, about three quarters of a litre each minute.',
+      'Their first branches meet in a ring, the [[circle-of-willis|circle of Willis]].',
+    ],
+    look: { step: 1, family: 'art-carotid' },
+    near: true,
+  },
+  {
+    title: 'The middle pair',
+    text: [
+      'These two are the largest. Each runs outwards through a deep groove and spreads over the side of the brain.',
+      'If a clot stops one of them, the face hangs on one side, an arm gets weak, speech gets slurred. Then every minute counts, so call an ambulance.',
+    ],
+    look: { step: 1, family: 'art-middle', isAlone: true },
+  },
+  {
+    title: 'The front pair and the rear pair',
+    text: [
+      'Without the middle pair you see how the others share the rest. Yellow runs between the two halves and bends over the bridge that joins them. Purple goes around the brain stem to the back, where seeing is worked out.',
+    ],
+    look: { step: 2 },
+    question: {
+      ask: 'Why do so many branches stop at the same height?',
+      answer:
+        'That is where the scan ends. It is a block 78 mm high. In life they go on over the top of the brain.',
+    },
+  },
+  {
+    title: 'As thin as a thread',
+    text: [
+      'The pink ones rise straight from the large arteries into the middle of the brain. They are so thin that most scanners in hospitals don’t show them. Here, too, only the thickest few can be seen.',
+    ],
+    look: { step: 1, family: 'art-deep' },
+    near: true,
+  },
+  {
+    title: 'Let it run',
+    text: [
+      'Now lights run along the arteries, from the neck to the tips. Orange came in at the front, blue at the back.',
+      'The ways are measured. The speed is not: in life the blood is much faster.',
+    ],
+    look: { hasFibres: true },
+  },
+];

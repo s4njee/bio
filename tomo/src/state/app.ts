@@ -6,9 +6,20 @@ import { type Answer, loadSpots, type Spots } from '../body/spots';
 import { countOf, loadFilm, type Slicer, slicerOf } from '../body/film';
 import { loadScan, type Way } from '../body/scan';
 import { subjectOf } from '../body/subjects';
+import { warmthOf } from '../engine/warmth';
 import { isOfVertebra } from '../body/spine';
 import type { BodyEngine } from '../engine';
-import { flipped, hasGlass, type Look, muchOf, readLink, type ScanId, writeLink } from './look';
+import {
+  flipped,
+  hasGlass,
+  type Look,
+  muchOf,
+  readLink,
+  readView,
+  type ScanId,
+  type View,
+  writeLink,
+} from './look';
 import { read, remember } from './preferences';
 
 export type Topic = 'intro' | 'part' | 'scan' | 'learn';
@@ -23,6 +34,8 @@ export function createApp() {
   let body: Body | null = null;
   let scan: Slicer | null = null;
   let isScanAsked = false;
+  /** The scan whose shapes are on their way. */
+  let coming: ScanId | null = null;
   /** The shapes of all scans that were open once. Their slices would take too much memory. */
   const bodies = new Map<ScanId, Body>();
   const subject = () => subjectOf(now.scan);
@@ -52,12 +65,26 @@ export function createApp() {
   let atMoment = 0;
   const [isSlow, setSlowSignal] = createSignal(read('pace') !== 'real');
   const [hasLens, setLensSignal] = createSignal(read('lens') !== 'off');
+  const [warmth, setWarmthSignal] = createSignal(warmthOf(read('warmth')));
 
   let timer: ReturnType<typeof setTimeout> | undefined;
+  /** Whether the picture was turned by hand. Otherwise a link needs no view: the page finds it. */
+  let isTurned = false;
+
+  /**
+   * What a link asked to look from, taken the moment the page opened. It has to be kept
+   * here: the address is rewritten within a few hundred milliseconds of opening, long
+   * before the scan has loaded and the eye can be put anywhere.
+   */
+  let askedView: View | null = readView(window.location.hash);
+
+  /** Where one looks from, if a link has to say so. */
+  const viewNow = () => askedView ?? (isTurned ? (engine?.view() ?? null) : null);
+
   const writeAddress = () => {
     clearTimeout(timer);
     // Browsers refuse addresses that change too often.
-    timer = setTimeout(() => window.history.replaceState(null, '', writeLink(now)), 300);
+    timer = setTimeout(() => window.history.replaceState(null, '', writeLink(now, viewNow())), 300);
   };
 
   const loadSlices = () => {
@@ -140,6 +167,9 @@ export function createApp() {
   const change = (more: Partial<Look>) => {
     const isOther = !!more.scan && more.scan !== now.scan;
     if (isOther) {
+      // Where one stood belongs to the scan that was open.
+      askedView = null;
+      isTurned = false;
       body = bodies.get(more.scan!) ?? null;
       scan = null;
       isScanAsked = false;
@@ -177,6 +207,13 @@ export function createApp() {
     look,
     /** The scan that is open, and all that belongs to it. */
     subject: () => subjectOf(look().scan),
+    /** How warm the light is, in kelvin. */
+    warmth,
+    setWarmth(kelvin: number) {
+      setWarmthSignal(kelvin);
+      remember('warmth', String(kelvin));
+      engine?.setWarmth(kelvin);
+    },
     /** Whether what is out of focus is blurred, where there is a lamp. */
     hasLens,
     setLens(on: boolean) {
@@ -220,7 +257,7 @@ export function createApp() {
             }
           : look().hasFibres
             ? {
-                name: 'Nerve fibres',
+                name: subjectOf(look().scan).fibres!.name ?? 'Nerve fibres',
                 text: look().isByBundle
                   ? 'Measured in this one person. Each bundle has its own colour.'
                   : subjectOf(look().scan).fibres!.text,
@@ -294,17 +331,22 @@ export function createApp() {
     load() {
       setTrouble(null);
       const { id, folder, what } = subject();
+      if (coming === id) return;
+      coming = id;
       loadBody(ROOT + folder).then(
         (one) => {
+          if (coming === id) coming = null;
           bodies.set(id, one);
           if (id !== now.scan) return;
           body = one;
           setBody(one);
           change({});
         },
-        () =>
-          id === now.scan &&
-          setTrouble(`The ${what} didn’t load. Check the connection and try again.`),
+        () => {
+          if (coming === id) coming = null;
+          if (id === now.scan)
+            setTrouble(`The ${what} didn’t load. Check the connection and try again.`);
+        },
       );
     },
 
@@ -423,14 +465,31 @@ export function createApp() {
       setTopicSignal(next);
       if (next !== 'learn') setWord(null);
     },
-    link: () => writeLink(now),
+    link: () => writeLink(now, viewNow()),
+    /** The picture was turned by hand, or put back. */
+    noteTurned(on: boolean) {
+      isTurned = on;
+      writeAddress();
+    },
+    /** The view a link asked for, to be set once the scan is up. It is given out once. */
+    takeAskedView(): View | null {
+      const asked = askedView;
+      askedView = null;
+      return asked;
+    },
     followAddress() {
       const link = readLink(window.location.hash);
       const next =
         link.scan === 'heart' && link.still === null && isCalm() ? { ...link, still: 0 } : link;
-      if (writeLink(next) === writeLink(now)) return;
-      change(next);
-      if (next.spots) engine?.faceSpots();
+      const asked = readView(window.location.hash);
+      const isSame = next.scan === now.scan && !!body;
+      if (writeLink(next) !== writeLink(now)) {
+        change(next);
+        if (next.spots) engine?.faceSpots();
+      }
+      if (isSame && asked) engine?.setView(asked);
+      // Another scan takes it once it is up.
+      else askedView = asked;
       if (next.family) setTopicSignal('part');
       else if (next.cut) setTopicSignal('scan');
     },

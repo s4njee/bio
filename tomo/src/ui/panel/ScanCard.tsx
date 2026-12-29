@@ -13,7 +13,7 @@ export function ScanCard() {
         <h2>The scan behind it</h2>
         <p>
           <Show
-            when={app.look().scan === 'torso'}
+            when={app.subject().kind === 'ct'}
             fallback={
               <Show
                 when={app.look().scan !== 'heart'}
@@ -32,7 +32,8 @@ export function ScanCard() {
           when={app.look().cut}
           fallback={
             <Button primary onClick={() => app.setCut('top')}>
-              Cut {app.look().scan === 'torso' ? 'her' : 'it'} and see the scan
+              Cut {app.look().scan === 'torso' ? 'her' : app.subject().people ? 'both' : 'it'} and
+              see the scan
             </Button>
           }
         >
@@ -65,7 +66,7 @@ export function ScanCard() {
           </For>
         </div>
         <Show
-          when={app.look().scan === 'torso'}
+          when={app.subject().kind === 'ct'}
           fallback={
             <p class="faint">
               An MRI has no fixed scale, as a CT has.{' '}
@@ -76,7 +77,7 @@ export function ScanCard() {
           <Brightness />
         </Show>
       </section>
-      <Show when={app.look().scan === 'torso'}>
+      <Show when={app.subject().kind === 'ct'}>
         <Shadow />
       </Show>
       <Show when={app.subject().spotsAt}>

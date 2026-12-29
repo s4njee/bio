@@ -40,6 +40,19 @@ export const WINDOWS: readonly Window[] = [
   },
 ];
 
+/** For the two pairs of lungs, which are about air first. */
+export const AIRWAY_WINDOWS: readonly Window[] = [
+  {
+    ...WINDOWS[1]!,
+    text: 'Air is dark grey, so vessels and cloudy patches stand out in it. Everything soft is white.',
+  },
+  {
+    ...WINDOWS[0]!,
+    text: 'The lungs are just black now. Around them one can tell muscle, fat, blood and water apart.',
+  },
+  WINDOWS[2]!,
+];
+
 /** For the brain. The usual white matter is 100. */
 export const BRAIN_WINDOWS: readonly Window[] = [
   {
@@ -133,6 +146,27 @@ export const ROOT_WINDOWS: readonly Window[] = [
     text: 'The liquid is light grey, so the finest roots stand out in it as dark dots or lines.',
   },
 ];
+
+/** For the arteries. The usual tissue is 100. */
+export const ARTERY_WINDOWS: readonly Window[] = [
+  {
+    value: 'all',
+    label: 'Everything',
+    low: 20,
+    high: 260,
+    text: 'Fresh blood is white. The brain around it is an even grey, because this scan was made to show blood and nothing else.',
+  },
+  {
+    value: 'blood',
+    label: 'Blood only',
+    low: 105,
+    high: 330,
+    text: 'The brain is nearly black. The finest arteries stand out as dots where the slice cuts them, and as lines where they run along it.',
+  },
+];
+
+/** The steps in which arteries.py kept the brightness. */
+export const arteryBrightnessOf = (kept: number): number => Math.max(0, kept - 12) / 0.55;
 
 /** The steps in which roots.py kept the brightness. */
 export const rootBrightnessOf = (kept: number): number => Math.max(0, kept - 12) / 1.75;

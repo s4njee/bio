@@ -1,17 +1,18 @@
 # Tomo
 
-Six real scans to turn, peel, pull apart and cut: a torso from a CT, a brain from an MRI, a beating heart from an MRI film, the nerve fibres measured in one living person, a lower spine with every projection of its vertebrae, and the nerve roots at the end of a spinal cord. Each is another person. For learning, not for diagnosis.
+Eight real scans to turn, peel, pull apart and cut: a torso from a CT, a brain from an MRI, a beating heart from an MRI film, the nerve fibres measured in one living person, a lower spine with every projection of its vertebrae, the nerve roots at the end of a spinal cord, the lungs of two people side by side, and the arteries of a living brain. Each is another person. For learning, not for diagnosis.
 
-Five are live at https://scans.mk7s.dev. The heart isn't on the site any more, but it is here, and `pnpm dev` shows it.
+Seven are live at https://scans.mk7s.dev. The heart isn't on the site any more, but it is here, and `pnpm dev` shows it.
 
 ![The brain whole, without its outer layer, and with only the deep parts left](docs/pictures/brain-peeled.webp)
 
-**Contents:** [What you can do](#what-you-can-do) · [Run it](#run-it) · [The brain](#the-brain) · [The nerve fibres](#the-nerve-fibres) · [How the brain is drawn](#how-the-brain-is-drawn) · [How sure each thing is](#how-sure-each-thing-is) · [Rebuild the brain](#rebuild-the-brain) · [The torso](#the-torso) · [The heart](#the-heart) · [One person’s fibres](#one-persons-fibres) · [The spine](#the-spine) · [The nerve roots](#the-nerve-roots) · [Where things are](#where-things-are) · [Licences](#licences)
+**Contents:** [What you can do](#what-you-can-do) · [Run it](#run-it) · [The brain](#the-brain) · [The nerve fibres](#the-nerve-fibres) · [How the brain is drawn](#how-the-brain-is-drawn) · [How sure each thing is](#how-sure-each-thing-is) · [Rebuild the brain](#rebuild-the-brain) · [The torso](#the-torso) · [The heart](#the-heart) · [One person’s fibres](#one-persons-fibres) · [The spine](#the-spine) · [The nerve roots](#the-nerve-roots) · [The lungs](#the-lungs) · [The arteries](#the-arteries) · [Where things are](#where-things-are) · [Licences](#licences)
 
 ## What you can do
 
-- **Torso | Brain | Heart | Fibres | Spine | Roots** switches between the scans. Links have `scan=brain`, `scan=heart` and so on.
-- **Peel** takes off layer after layer: eight in the torso, seven in the brain, three in the brain with measured fibres, four in the heart, where the muscle first turns to glass, five in the spine, four around the roots.
+- **Torso | Brain | Heart | Fibres | Spine | Roots | Lungs | Arteries** switches between the scans. Links have `scan=brain`, `scan=heart` and so on.
+- **Peel** takes off layer after layer: eight in the torso, seven in the brain, three in the brain with measured fibres, four in the heart, where the muscle first turns to glass, five in the spine, four around the roots, four in the lungs, three around the arteries.
+- **Light** makes the lamps warmer or cooler, from candlelight to an overcast sky. The middle is how the page was made to look.
 - **Pull apart** moves the parts away from each other.
 - **Cut** shows the scan itself, across, from the front or from the side, in shades that suit different parts. The slices of the CT can be added up to a plain X-ray picture.
 - **Click** any part, in 3D or on a slice, to see what it is, how large it is and how bright.
@@ -21,7 +22,7 @@ Five are live at https://scans.mk7s.dev. The heart isn't on the site any more, b
 - **The heart beats**, at half or real speed. It can be stopped with Space and gone through by hand.
 - A tour for each scan, a word list and the sources are under _Learn_.
 
-The address in the browser always holds the current view, so any view can be sent to someone as a link.
+The address in the browser always holds the current view, also how the picture is turned, so any view can be sent to someone as a link.
 
 ## Run it
 
@@ -34,7 +35,7 @@ Node 22.12 or newer, and [pnpm](https://pnpm.io).
 
 The finished shapes and slices are in `public/`, so none of the scans have to be downloaded to run the page.
 
-To publish: `pnpm build:site`, then `npx wrangler@4 deploy`. Only `dist/` goes out. `build:site` leaves out the scans that `NOT_ON_THE_SITE` in `vite.config.ts` names; `pnpm build` holds all six.
+To publish: `pnpm build:site`, then `npx wrangler@4 deploy`. Only `dist/` goes out. `build:site` leaves out the scans that `NOT_ON_THE_SITE` in `vite.config.ts` names; `pnpm build` holds all eight.
 
 ## The brain
 
@@ -341,6 +342,66 @@ To rebuild it (three files of volunteer 4 and `markers.zip`):
     python -I scripts/roots.py sources/roots <working folder> public/roots    # 35 seconds
     node scripts/pack.ts <working folder> public/roots
 
+## The lungs
+
+![Two pairs of lungs side by side, and one slice through both](docs/pictures/airways.webp)
+
+**This is not a diagnosis.** The scans are real. The page was made by AI: it chose which lungs to call clearer and which ill, named the branches, and marked the vessels and the patches. No doctor has checked any of that. The page says so over the picture, at the top of the text, in the tour and beside the credits.
+
+Persons 4 (clearer) and 19 (ill) of the 27 in [AeroPath, Zenodo 10069289](https://zenodo.org/records/10069289), by Karen-Helene Støverud and others, scanned at St. Olavs hospital, Trondheim ([arXiv 2311.01138](https://arxiv.org/abs/2311.01138)). All 27 were patients of 52 to 84 years who were being examined for lung cancer, so nobody here is called healthy. The files don't say what either of the two had.
+
+**How the two were chosen.** All 27 outlines of airways were compared by length and number of ends. Person 19 has by far the richest tree, but also liquid behind both lungs and large cloudy patches. Two more were then looked at. Person 18 was left out because of a visible lump. Person 4 was looked through on 24 slices of 5 mm: even, dark lungs, no lump seen, and still 107 ends. The other 24 scans were not looked at.
+
+| What you see | Where it comes from |
+|---|---|
+| Airways, outline of the lungs | The makers, by a program and by hand; a lung doctor checked the airways. Smoothed here |
+| Which branch goes to which lobe | A rule in `scripts/airways.py`, by order and direction of the branches. Compared by eye with the clefts between the lobes on ten slices of each person: every colour keeps to its side |
+| Vessels | Bright, thin tubes in the lung, found by their shape at three widths. Arteries and veins aren't told apart. In the ill lungs streaks can be among them |
+| Cloudy patches | Brighter than −560 HU over a few mm, at least 5 mm thick, no vessel. The same rule for both: 169 ml and 1.3 ml |
+| Liquid behind the ill lungs | Only on the slices. It measures about 4 HU, like water |
+
+| | Clearer (4) | Ill (19) |
+|---|---|---|
+| Lungs | 3.6 litres | 4.5 litres |
+| Airways that were followed | 3.3 m, 107 ends | 5.7 m, 187 ends |
+
+More ends don't mean more airways, only that more of them could be followed. The blood of person 4 is far brighter, most likely from a contrast dye.
+
+Both are lined up where the windpipe forks and keep their size. They share one grid of 1 mm, so one cut goes through both.
+
+To rebuild it (for each person the CT and the lungs, and the airways in `outlines/`):
+
+    python -I scripts/airways.py sources/airways <working folder> public/airways 4 19    # 2 minutes
+    node scripts/pack.ts <working folder> public/airways
+
+## The arteries
+
+![The arteries in a glass brain, the ring at its base, and one slice of the scan](docs/pictures/arteries.webp)
+
+One healthy man, born in 1982, from [OpenNeuro ds003563](https://openneuro.org/datasets/ds003563) by Falk Lüsebrink and others, Magdeburg ([Scientific Data, 2021](https://doi.org/10.1038/s41597-021-00923-w)). He agreed in writing that all data may be public. A magnet of 7 tesla, no dye: blood that flows in is bright by itself. No outlines and no names come with the scans, so everything below was made here.
+
+| | How it was made |
+|---|---|
+| Which places are arteries | Two scans of the blood, 0.25 and 0.15 mm fine, laid over each other. What is brighter than the tissue around it and has the shape of a tube, by `scripts/arteries.py` |
+| Loose pieces | Joined along the brightest way between them, if the scan shows a trace. 31 cm of 8 m were filled in like that. 23 pieces without a trace were left out |
+| Names | 15 starting points picked by hand at the forks that anatomy books show. Each point belongs to the start it is nearest to along the arteries. **No doctor has checked them** |
+| Thickness | From the volume around each stretch. Below half a millimetre the scan blurs, so thin ones look too thick |
+| Carotids | The surface as it is in the scan, because they bend too much for a tube |
+| Glass brain | A third scan of the same man, 0.7 mm fine, lined up by brightness |
+| Lights | They run from the neck to the tips. The ways are real, the speed was made up |
+
+What could be followed: 8.0 metres with 531 ends, 5 ml in all. The block is 78 mm high, so the top of the brain and the lower cerebellum have no arteries here. The two arteries that join to the basilar artery lie below it, too.
+
+**His face is in the scans.** The script cuts everything to the brain before it writes shapes or slices. Don't put pictures of the raw scans anywhere.
+
+To rebuild it (three scans, the mask and two `.mat` files in `sources/arteries`, 660 MB; several minutes, and a lot of memory):
+
+    for stage in align brain trace; do python -I scripts/arteries.py $stage sources/arteries <working folder>; done
+    for stage in tubes lines join tree; do python -I scripts/arteries.py $stage <working folder>; done
+    python -I scripts/arteries.py shapes <working folder> public/arteries
+    python -I scripts/arteries.py flow <working folder> public/arteries
+    node scripts/pack.ts <working folder> public/arteries
+
 ## Where things are
 
 - `src/body`: what there is in each scan (`subjects.ts` ties it together), and how the files are read
@@ -348,7 +409,7 @@ To rebuild it (three files of volunteer 4 and `markers.zip`):
 - `src/state`: what is set, and how it goes into the link
 - `src/learn`: tour, words, sources
 - `src/ui`: the page
-- `scripts`: from the scans to the files in `public`. `node scripts/shots.ts <folder>` takes pictures of all six scans while `pnpm dev` runs
+- `scripts`: from the scans to the files in `public`. `node scripts/shots.ts <folder>` takes pictures of all scans while `pnpm dev` runs
 - `design-system`: the colours, icons and fonts that the page is built from
 - `sources`: the downloaded scans. They aren't kept in git
 
@@ -356,10 +417,11 @@ To rebuild it (three files of volunteer 4 and `markers.zip`):
 
 | | |
 |---|---|
-| Brain scan, heart scan, measured fibres | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Brain scan, heart scan, measured fibres, arteries | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Torso | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Jakob Wasserthal, University Hospital Basel. Changed as described above |
 | Spine | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Jasper W. van der Graaf and others, Radboud University Medical Center. Changed as described above |
 | Nerve roots | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) according to the dataset's own description file, Jionghui Liu, Wenqi Zhang and others, Fudan University. Changed as described above |
+| Lungs | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Karen-Helene Støverud, David Bouget and others, AeroPath. Changed as described above |
 | Nerve fibres of the donated brain | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Maëlig Chauvel, Bastien Herlin, Ivy Uszynski, Cyril Poupon. Changed as described above |
 | Names of the brain's parts | TemplateFlow's `tpl-MNI152NLin2009cAsym`, which asks for this notice: Copyright © 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University |
 

@@ -1,5 +1,6 @@
-import { createMemo, For, Show } from 'solid-js';
+import { createMemo, For, Match, Show, Switch } from 'solid-js';
 import { familyNamed, familyOf, nameOf, noteOf } from '../../body/families';
+import type { Part } from '../../body/load';
 import { useApp } from '../../state/app';
 import { Button } from '../primitives/Button';
 import { Toggle } from '../primitives/Toggle';
@@ -104,6 +105,67 @@ export function PartCard() {
       </Show>
     </section>
   );
+  /** The same family in both people. */
+  const Compared = () => {
+    const of = (who: string) => all().filter(({ id }) => id.endsWith(`_${who}`));
+    const sum = (who: string, one: (part: Part) => number) =>
+      of(who).reduce((all, part) => all + one(part), 0);
+    const rows = () => [
+      { name: 'Volume', tell: (who: string) => amount(sum(who, ({ cm3 }) => cm3)) },
+      ...(/lungs|cloud/.test(family()!.id)
+        ? [
+            {
+              name: 'Brightness',
+              tell: (who: string) => {
+                const hu = sum(who, (part) => part.hu * part.cm3) / sum(who, ({ cm3 }) => cm3);
+                return `${String(Math.round(hu / 10) * 10).replace('-', '−')} HU`;
+              },
+            },
+          ]
+        : []),
+      ...(family()!.group === 'air-lobes'
+        ? [
+            {
+              name: 'All branches together',
+              tell: (who: string) =>
+                `${Math.round(sum(who, ({ tubes }) => tubes?.mm ?? 0) / 10)} cm`,
+            },
+            { name: 'Ends', tell: (who: string) => String(sum(who, (p) => p.tubes?.ends ?? 0)) },
+          ]
+        : []),
+    ];
+    return (
+      <section>
+        <h3>In these scans</h3>
+        <table class="compare">
+          <thead>
+            <tr>
+              <td />
+              <For each={app.subject().people}>{({ name }) => <th scope="col">{name}</th>}</For>
+            </tr>
+          </thead>
+          <tbody>
+            <For each={rows()}>
+              {({ name, tell }) => (
+                <tr>
+                  <th scope="row">{name}</th>
+                  <For each={app.subject().people}>
+                    {({ id }) => <td class="number">{tell(id)}</td>}
+                  </For>
+                </tr>
+              )}
+            </For>
+          </tbody>
+        </table>
+        <p class="faint">
+          {family()!.group === 'air-lobes'
+            ? 'This counts what could be followed on each scan, not what is there. '
+            : ''}
+          Two people always differ. This is not a diagnosis.
+        </p>
+      </section>
+    );
+  };
   /** The tubes all have the same thickness, so only their length says something. */
   const Followed = () => {
     const cm = (k: 0 | 1) =>
@@ -128,6 +190,38 @@ export function PartCard() {
         <p class="faint">
           From where it leaves the cord to its{' '}
           <Text text="[[ganglion|knot]]. What was filled in keeps to the sac, but nobody has seen it." />
+        </p>
+      </section>
+    );
+  };
+  /** What could be followed of an artery. */
+  const Vessels = () => {
+    const mm = () => chosen().reduce((sum, { tubes }) => sum + tubes!.mm, 0);
+    const wide = (k: 0 | 1) => Math[k ? 'max' : 'min'](...chosen().map(({ wide }) => wide![k]));
+    return (
+      <section>
+        <h3>In this scan</h3>
+        <dl class="facts">
+          <div>
+            <dt>All branches together</dt>
+            <dd class="number">
+              {mm() < 1000 ? `${Math.round(mm() / 10)} cm` : `${(mm() / 1000).toFixed(1)} m`}
+            </dd>
+          </div>
+          <div>
+            <dt>Ends</dt>
+            <dd class="number">{chosen().reduce((sum, { tubes }) => sum + tubes!.ends, 0)}</dd>
+          </div>
+          <div>
+            <dt>Thickness</dt>
+            <dd class="number">
+              {wide(0)} to {wide(1)} mm
+            </dd>
+          </div>
+        </dl>
+        <p class="faint">
+          This is what could be followed, not all there is. Arteries thinner than about half a
+          millimetre look thicker here than they are.
         </p>
       </section>
     );
@@ -168,6 +262,19 @@ export function PartCard() {
               : 'These come from an average, not from this brain. A [[tractography|computed]] thread stands for a great many real fibres.'
           }
         />
+      </p>
+    </section>
+  );
+  const Streams = () => (
+    <section>
+      <h3>In this scan</h3>
+      <p>
+        <strong class="number">{sum('strands')}</strong> branches could be followed to their tip.
+      </p>
+      <p class="faint">
+        The scan shows where the arteries run, not how fast the blood is. The speed of the lights
+        was made up. In life the blood goes much faster: from the neck to the tips in about a
+        second.
       </p>
     </section>
   );
@@ -220,8 +327,20 @@ export function PartCard() {
               <Show
                 when={app.body()?.beat}
                 fallback={
-                  <Show when={chosen()[0]?.way} fallback={<Measured />}>
-                    <Followed />
+                  <Show
+                    when={app.subject().people}
+                    fallback={
+                      <Switch fallback={<Measured />}>
+                        <Match when={chosen()[0]?.way}>
+                          <Followed />
+                        </Match>
+                        <Match when={chosen()[0]?.wide}>
+                          <Vessels />
+                        </Match>
+                      </Switch>
+                    }
+                  >
+                    <Compared />
                   </Show>
                 }
               >
@@ -229,7 +348,9 @@ export function PartCard() {
               </Show>
             }
           >
-            <Threads />
+            <Show when={app.look().scan !== 'arteries'} fallback={<Streams />}>
+              <Threads />
+            </Show>
           </Show>
           <Singles />
           <Show when={ids().length > 1}>
