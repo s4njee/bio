@@ -1,0 +1,99 @@
+/* The start screen and the finder */
+
+.start {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  overflow-y: auto;
+  padding: var(--space-20) clamp(16px, 5vw, 56px) 64px;
+  background: var(--panel);
+}
+
+.start-head {
+  display: grid;
+  gap: var(--space-12);
+  justify-items: start;
+  max-width: 620px;
+  padding: clamp(12px, 5vh, 48px) 0 var(--space-20);
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 23px;
+}
+
+.start-head h1 {
+  color: var(--text-primary);
+  font-size: clamp(24px, 4vw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.start-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.start-actions .button {
+  height: 36px;
+}
+
+/* The places */
+
+.place-group {
+  margin-bottom: calc(2 * var(--space-16));
+}
+
+.place-group h2 {
+  margin: 0 0 var(--space-12);
+  color: var(--text-primary);
+  font-size: 18px;
+  font-weight: var(--weight-title);
+}
+
+.places {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: var(--space-16);
+  max-width: 1240px;
+}
+
+.place {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  align-content: start;
+  overflow: hidden;
+  padding: 0 0 var(--space-12);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-panel);
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  text-align: left;
+}
+
+.place:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-control-active);
+}
+
+.place img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: var(--space-10);
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+}
+
+.place strong,
+.place span {
+  padding: 0 var(--space-14);
+}
+
+.place strong {
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: var(--weight-title);
+}

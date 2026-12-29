@@ -1,0 +1,21 @@
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+*.local
+.DS_Store
+.wrangler/
+
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example
+
+# Reference material for the look, which stays out of this repository. Only what the pages are
+# built from is kept: the tokens, the icons, and the fonts with their licences.
+mesoscale/design-system/design/
+mesoscale/design-system/tokens/
+mesoscale/design-system/app/xx-ui/
+mesoscale/design-system/kit/blackbird-tokens/
+mesoscale/design-system/README.md

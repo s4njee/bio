@@ -1,0 +1,10 @@
+{
+  "name": "Mesoscale",
+  "short_name": "Mesoscale",
+  "description": "See how crowded it is inside a cell",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#040403",
+  "theme_color": "#040403",
+  "icons": [{ "src": "./favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
