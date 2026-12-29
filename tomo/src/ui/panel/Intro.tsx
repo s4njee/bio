@@ -2,6 +2,7 @@ import { For, Match, Switch } from 'solid-js';
 import { SUBJECTS } from '../../body/subjects';
 import { useApp } from '../../state/app';
 import { Button } from '../primitives/Button';
+import { Singles } from './Singles';
 import { Text } from './Term';
 
 export function Intro() {
@@ -22,6 +23,12 @@ export function Intro() {
           <Match when={app.look().scan === 'fibres'}>
             <PersonIntro />
           </Match>
+          <Match when={app.look().scan === 'spine'}>
+            <SpineIntro />
+          </Match>
+          <Match when={app.look().scan === 'roots'}>
+            <RootIntro />
+          </Match>
         </Switch>
         <div class="button-row">
           <Button primary onClick={() => app.startTour()}>
@@ -29,8 +36,9 @@ export function Intro() {
           </Button>
         </div>
       </section>
+      <Singles />
       <section>
-        <h3>Four scans</h3>
+        <h3>{SUBJECTS.length === 5 ? 'Five' : 'Six'} scans</h3>
         <div class="ideas">
           <For each={SUBJECTS}>
             {(one) => (
@@ -81,6 +89,12 @@ export function Intro() {
           </Match>
           <Match when={app.look().scan === 'fibres'}>
             <PersonMissing />
+          </Match>
+          <Match when={app.look().scan === 'spine'}>
+            <SpineMissing />
+          </Match>
+          <Match when={app.look().scan === 'roots'}>
+            <RootMissing />
           </Match>
         </Switch>
       </section>
@@ -133,6 +147,31 @@ const PersonIntro = () => (
       The other brain on this page shows an average of 39 people. This one shows a single person,
       with their own folds and their own fibres. The colour tells the direction: red runs left and
       right, green front and back, blue up and down.
+    </p>
+  </>
+);
+
+const SpineIntro = () => (
+  <>
+    <h2>A lower back, bone by bone</h2>
+    <p>
+      <Text text="Six [[vertebra|vertebrae]] of a man of 35, from an [[mri|MRI]]. Each has a thick body, an arch, and projections that reach out for muscles and joints. Pick one below and pull it apart, or cut the back and see the scan itself." />
+    </p>
+    <p>
+      <Text text="The [[outline|outlines]] of whole vertebrae came with the scan. Where a body ends and a projection begins was worked out for this page from their shape." />
+    </p>
+  </>
+);
+
+const RootIntro = () => (
+  <>
+    <h2>Where the cord turns into threads</h2>
+    <p>
+      <Text text="Here is the end of the spinal cord of a healthy volunteer, in its sac of liquid. Fine [[mri|MRI]] slices show each nerve [[root]] as a dark dot. Joined from slice to slice, the dots become the thin threads around the cord." />
+    </p>
+    <p>
+      The seven coloured pairs were followed by hand and carry names. Pick one to see what it does.
+      This is another person than the one whose bones you see under Spine.
     </p>
   </>
 );
@@ -251,5 +290,74 @@ const PersonMissing = () => (
       What is usual. This is one person. What looks special here may be so in many people, or only
       an error of the measurement.
     </li>
+  </ul>
+);
+
+const SpineMissing = () => (
+  <ul class="plain-list">
+    <li>
+      The other vertebrae. T11 is cut off by the edge of the scan, and nobody outlined the sacrum
+      below L5. You can see both on the slices.
+    </li>
+    <li>
+      Exact borders between the pieces of a vertebra. A simple rule split them: where the arch gets
+      thin all at once, a side projection begins. An anatomist would draw some of them a few
+      millimetres off.
+    </li>
+    <li>
+      Fine edges. The slices of this scan are 0.9 mm apart, and thin bone is dark in an MRI, like
+      the ligaments on it. So thin tips look shorter and blunter than they are. That is why the left
+      and right side differ more than they would in the bone itself.
+    </li>
+    <li>
+      Muscles and ligaments. They are what holds the spine up. On the slices they are nearly black.
+    </li>
+    <li>
+      Single nerve roots. They lie too close together here. The gaps through which they leave are
+      real.
+    </li>
+    <li>
+      A perfectly healthy back. All people in this collection had pain in the lower back. In this
+      man the collection notes little wear: a slight bulge of the three lowest discs. That is common
+      in people without pain, too.
+    </li>
+    <li>Real colours. They were chosen to tell the pieces apart.</li>
+  </ul>
+);
+
+const RootMissing = () => (
+  <ul class="plain-list">
+    <li>
+      The way of the roots further down. The fine slices cover 13 cm around the end of the cord.
+      Below them only the knot was marked at which each root ends. The stretch between was filled in
+      for this page: it keeps to the sac and leaves it shortly before the knot. For S2 that is about
+      20 cm.
+    </li>
+    <li>
+      Most of the threads in the lower half. They are there, but the slices of that part are too
+      coarse to tell them apart.
+    </li>
+    <li>
+      The other names. Each side has a front and a back root at every level, and each begins as
+      several finer threads. Only one of them was followed for each level and side. All others are
+      in one colour.
+    </li>
+    <li>
+      True thickness. The seven coloured pairs are tubes of 1.2 mm. The knobs only mark a place, not
+      a size.
+    </li>
+    <li>
+      The bones. Nobody outlined them in this person. You see them on the slices, and as shapes in
+      another person under Spine.
+    </li>
+    <li>
+      One single scan. The upper part of the slices comes from one, the rest from a coarser one of
+      the same person. That is why there is a step between them.
+    </li>
+    <li>
+      Who it is. The volunteers were students in Shanghai, twelve men and two women. The files used
+      here don’t say which of them this is.
+    </li>
+    <li>Real colours. They were chosen to tell the roots apart.</li>
   </ul>
 );

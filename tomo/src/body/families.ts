@@ -1,6 +1,8 @@
 import { BRAIN_FAMILIES, BRAIN_PARTS } from './brain.ts';
 import { HEART_FAMILIES } from './heart.ts';
 import { PERSON_FAMILIES } from './person.ts';
+import { ROOT_FAMILIES } from './roots.ts';
+import { SPINE_FAMILIES, spineNameOf } from './spine.ts';
 
 /** What there is in her, in families: all ribs are one, and so is each stretch of the spine. */
 
@@ -621,6 +623,8 @@ const ALL: readonly Family[] = [
   ...BRAIN_FAMILIES,
   ...HEART_FAMILIES,
   ...PERSON_FAMILIES,
+  ...SPINE_FAMILIES,
+  ...ROOT_FAMILIES,
 ];
 const known = new Map<string, Family | undefined>();
 export function familyOf(id: string): Family | undefined {
@@ -689,13 +693,15 @@ export function nameOf(id: string): string {
   if (id === 'vertebrae_C2') return 'Axis, C2';
   const bone = /^vertebrae_([CTL]\d+)$/.exec(id);
   if (bone) return `Vertebra ${bone[1]}`;
+  const back = spineNameOf(id);
+  if (back) return back;
   if (NAMES[id]) return NAMES[id];
   if (BRAIN_PARTS[id]) return BRAIN_PARTS[id][0];
   const [, what = id, side] = /^(.*)_(left|right)$/.exec(id) ?? [];
   const name = NAMES[what] ?? BRAIN_PARTS[what]?.[0];
   if (name && side) return `${name}, ${side}`;
   const family = familyOf(id)?.name ?? id;
-  return side && /^(person|measured)_/.test(id) ? `${family}, ${side}` : family;
+  return side && /^(person|measured|roots)_/.test(id) ? `${family}, ${side}` : family;
 }
 
 /** What one single part is known for, where it isn’t the same as for its family. */

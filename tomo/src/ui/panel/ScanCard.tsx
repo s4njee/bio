@@ -69,7 +69,7 @@ export function ScanCard() {
           fallback={
             <p class="faint">
               An MRI has no fixed scale, as a CT has.{' '}
-              {app.look().scan !== 'heart' ? 'Here the usual white matter counts as 100.' : ''}
+              {app.subject().yardstick ? `Here ${app.subject().yardstick} counts as 100.` : ''}
             </p>
           }
         >

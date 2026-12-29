@@ -3,7 +3,7 @@ import { unzipped } from './load.ts';
 
 export type Way = 'top' | 'front' | 'side';
 export type WindowId =
-  'soft' | 'lung' | 'bone' | 'all' | 'matter' | 'fibres' | 'film' | 'blood' | 'ways';
+  'soft' | 'lung' | 'bone' | 'all' | 'matter' | 'fibres' | 'film' | 'blood' | 'ways' | 'nerves';
 
 /** Which brightness is black and which is white, as radiologists set it. */
 export interface Window {
@@ -90,6 +90,56 @@ export const PERSON_WINDOWS: readonly Window[] = [
     text: 'The way in which water moves most easily: red to the left and right, green to the front and back, blue up and down. The brighter, the more orderly.',
   },
 ];
+
+/** For the lower back. The inside of a vertebra is 100. */
+export const SPINE_WINDOWS: readonly Window[] = [
+  {
+    value: 'all',
+    label: 'Everything',
+    low: 0,
+    high: 340,
+    text: 'Water and fat are bright, bone is grey, and muscles and ligaments are nearly black.',
+  },
+  {
+    value: 'bone',
+    label: 'Bones and discs',
+    low: 10,
+    high: 190,
+    text: 'The marrow in the bones stands out from their dark rim, and the watery core of a disc from its ring. All liquid is just white.',
+  },
+  {
+    value: 'nerves',
+    label: 'Cord and roots',
+    low: 40,
+    high: 520,
+    text: 'The liquid is no longer all white, so that the cord and its roots stand out in it.',
+  },
+];
+
+/** For the nerve roots. The liquid is 100. */
+export const ROOT_WINDOWS: readonly Window[] = [
+  {
+    value: 'all',
+    label: 'Everything',
+    low: 0,
+    high: 100,
+    text: 'The liquid is white. The cord and the roots in it are dark, and so are bones and muscles.',
+  },
+  {
+    value: 'nerves',
+    label: 'Cord and roots',
+    low: 15,
+    high: 125,
+    text: 'The liquid is light grey, so the finest roots stand out in it as dark dots or lines.',
+  },
+];
+
+/** The steps in which roots.py kept the brightness. */
+export const rootBrightnessOf = (kept: number): number => Math.max(0, kept - 12) / 1.75;
+
+/** The steps in which spine.py kept the brightness: liquid is far brighter than all the rest. */
+export const spineBrightnessOf = (kept: number): number =>
+  kept < 180 ? (Math.max(0, kept - 12) * 200) / 168 : 200 + ((kept - 180) * 400) / 75;
 
 /** For the film of the heart. */
 export const HEART_WINDOWS: readonly Window[] = [

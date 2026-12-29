@@ -25,6 +25,7 @@ export function Sidebar(props: { onClose: () => void }) {
         </h1>
       </div>
       <SegmentedControl
+        isGrid
         label="Which scan"
         options={SUBJECTS.map(({ id, name }) => ({ value: id, label: name }))}
         value={app.look().scan}

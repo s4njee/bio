@@ -2,20 +2,36 @@ import {
   BRAIN_SOURCES,
   HEART_SOURCES,
   PERSON_SOURCES,
+  ROOT_SOURCES,
   type Source,
   SOURCES,
+  SPINE_SOURCES,
 } from '../learn/sources.ts';
-import { BRAIN_TOUR, HEART_TOUR, PERSON_TOUR, TOUR, type TourStep } from '../learn/tour.ts';
+import {
+  BRAIN_TOUR,
+  HEART_TOUR,
+  PERSON_TOUR,
+  ROOT_TOUR,
+  SPINE_TOUR,
+  TOUR,
+  type TourStep,
+} from '../learn/tour.ts';
 import type { Look, ScanId } from '../state/look.ts';
 import { BRAIN_FAMILIES, BRAIN_GROUPS, BRAIN_STEPS } from './brain.ts';
 import { FAMILIES, type Family, type Group, GROUPS, type Step, STEPS } from './families.ts';
 import { HEART_FAMILIES, HEART_GROUPS, HEART_STEPS } from './heart.ts';
 import { PERSON_FAMILIES, PERSON_GROUPS, PERSON_STEPS } from './person.ts';
+import { ROOT_FAMILIES, ROOT_GROUPS, ROOT_STEPS } from './roots.ts';
+import { SPINE_FAMILIES, SPINE_GROUPS, SPINE_STEPS, VERTEBRAE } from './spine.ts';
 import {
   BRAIN_WINDOWS,
   brightnessOf,
   HEART_WINDOWS,
   PERSON_WINDOWS,
+  ROOT_WINDOWS,
+  rootBrightnessOf,
+  SPINE_WINDOWS,
+  spineBrightnessOf,
   type Way,
   type Window,
   WINDOWS,
@@ -68,6 +84,10 @@ export interface Subject {
   readonly sources: readonly Source[];
   readonly setting: Setting;
   readonly brightnessOf: (kept: number) => number;
+  /** What a brightness of 100 is, if that has a meaning. */
+  readonly yardstick?: string;
+  /** The vertebrae that can be looked at one by one. */
+  readonly singles?: readonly string[];
   /** What has no name on a slice and is darker than this is liquid. */
   readonly liquidBelow?: number;
   /** The nerve fibres, if there are any: what one sees, and whether they are this person's own. */
@@ -88,6 +108,7 @@ const START = {
   family: null,
   part: null,
   isAlone: false,
+  single: null,
   hasFibres: false,
   isByBundle: false,
   spots: null,
@@ -170,6 +191,7 @@ export const BRAIN: Subject = {
     isStaged: true,
   },
   brightnessOf: (kept) => kept,
+  yardstick: 'white matter',
   liquidBelow: 62,
   fibres: { text: 'The main bundles, in a brain turned to glass.', isOwn: false },
   ...CUTS,
@@ -245,6 +267,7 @@ export const PERSON: Subject = {
   setting: { ...BRAIN.setting, turn: 0.75, tip: 0.3, moreHigh: 4, moreWide: 5.4 },
   // White matter was kept at 160.
   brightnessOf: (kept) => kept / 1.6,
+  yardstick: 'white matter',
   liquidBelow: 45,
   fibres: { text: 'Measured in this one person. The colour is the direction.', isOwn: true },
   spotsAt: 88,
@@ -257,5 +280,91 @@ export const PERSON: Subject = {
   ends: { top: ['Below', 'Above'], front: ['Back', 'Front'], side: ['Right', 'Left'] },
 };
 
-export const SUBJECTS: readonly Subject[] = [TORSO, BRAIN, HEART, PERSON];
+const THEIRS = {
+  whose: 'A person’s',
+  ways: CUTS.ways,
+  edges: {
+    top: ['Their right', 'Their left'],
+    front: ['Their right', 'Their left'],
+    side: ['Front', 'Back'],
+  },
+} as const;
+
+export const SPINE: Subject = {
+  id: 'spine',
+  name: 'Spine',
+  line: 'An MRI of a man’s lower back, with every projection of each vertebra',
+  folder: 'spine/',
+  kind: 'mri',
+  what: 'spine',
+  families: SPINE_FAMILIES,
+  groups: SPINE_GROUPS,
+  steps: SPINE_STEPS,
+  windows: SPINE_WINDOWS,
+  start: { ...START, scan: 'spine', at: { top: 254, front: 120, side: 90 }, window: 'all' },
+  tour: SPINE_TOUR,
+  sources: SPINE_SOURCES,
+  setting: {
+    unit: 34,
+    high: 7.4,
+    wide: 4.6,
+    moreHigh: 3.4,
+    moreWide: 1.6,
+    turn: 2.5,
+    tip: 0.16,
+    cutHigh: 7.8,
+    cutWide: 4.8,
+    isStaged: true,
+    dim: 0.3,
+    glow: 0.15,
+    glass: { color: '#8fcaff', much: 1.5 },
+  },
+  brightnessOf: spineBrightnessOf,
+  yardstick: 'the inside of a vertebra',
+  singles: VERTEBRAE,
+  ...THEIRS,
+  ends: { top: ['Below', 'Above'], front: ['Back', 'Front'], side: ['Right', 'Left'] },
+};
+
+export const ROOTS: Subject = {
+  id: 'roots',
+  name: 'Roots',
+  line: 'The end of a living spinal cord, and its nerve roots one by one',
+  folder: 'roots/',
+  kind: 'mri',
+  what: 'spinal canal',
+  families: ROOT_FAMILIES,
+  groups: ROOT_GROUPS,
+  steps: ROOT_STEPS,
+  windows: ROOT_WINDOWS,
+  start: { ...START, scan: 'roots', at: { top: 557, front: 90, side: 100 }, window: 'all' },
+  tour: ROOT_TOUR,
+  sources: ROOT_SOURCES,
+  setting: {
+    unit: 40,
+    high: 7.4,
+    wide: 2.6,
+    moreHigh: 1.6,
+    moreWide: 3,
+    turn: 2.62,
+    tip: 0.12,
+    cutHigh: 8,
+    cutWide: 3.4,
+    isStaged: true,
+    dim: 0.2,
+    glow: 0.3,
+    glass: { color: '#8fcaff', much: 3.2 },
+  },
+  brightnessOf: rootBrightnessOf,
+  yardstick: 'the liquid',
+  ...THEIRS,
+  ends: { top: ['Below', 'Above'], front: ['Back', 'Front'], side: ['Right', 'Left'] },
+};
+
+/** Set in vite.config.ts: scans that this build leaves out. A link to one opens the torso. */
+const hidden = (import.meta.env as { readonly HIDDEN?: readonly ScanId[] }).HIDDEN ?? [];
+
+export const SUBJECTS: readonly Subject[] = [TORSO, BRAIN, HEART, PERSON, SPINE, ROOTS].filter(
+  ({ id }) => !hidden.includes(id),
+);
 export const subjectOf = (id: ScanId): Subject => SUBJECTS.find((one) => one.id === id) ?? TORSO;

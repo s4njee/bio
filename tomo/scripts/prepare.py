@@ -52,11 +52,11 @@ def lumps_of(mask, name):
 
 def surface(job):
     """A smooth skin around one part, in mm, with how hollow each place is."""
-    name, mask, corner, target, mm, around = job
+    name, mask, corner, target, mm, around, given = job
     pad = np.pad(mask, 3).astype(np.float32)
     # Thin things would melt away.
     fine = name == 'lung_vessels' or mm < 1
-    soft = nd.gaussian_filter(pad, 0.65 if mask.sum() < 9000 or fine else 0.9)
+    soft = nd.gaussian_filter(pad, 0.65 if mask.sum() < 9000 or fine else 0.9) if given is None else given / 255
     places, faces, normals, _ = measure.marching_cubes(soft, 0.45, method='lewiner')
     places = taubin(places, faces, 6 if fine else 14)
     a, b, c = (places[faces[:, k]] for k in range(3))
@@ -240,9 +240,11 @@ def surfaces(work):
     whom = json.load(open(f'{work}/around.json')) if os.path.exists(f'{work}/around.json') else {}
     full = np.load(f'{work}/full.npz') if whom else {}
     full = {k: full[k] for k in ('every', 'under')} if whom else {}
+    # The pieces of a vertebra come with edges that are soft already.
+    given = dict(np.load(f'{work}/soft.npz')) if os.path.exists(f'{work}/soft.npz') else {}
     for name, (size, corner) in boxes.items():
         inside = np.unpackbits(masks[name])[:int(np.prod(size))].reshape(size).astype(bool)
-        jobs.append((name, inside, np.array(corner), work, mm, near_by(full, whom.get(name), corner, size)))
+        jobs.append((name, inside, np.array(corner), work, mm, near_by(full, whom.get(name), corner, size), given.get(name)))
     with ProcessPoolExecutor(8) as pool:
         made = dict(pool.map(surface, sorted(jobs, key=lambda j: -j[1].size)))
     print(len(made), 'surfaces', sum(made.values()), 'triangles')

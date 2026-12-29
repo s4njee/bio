@@ -567,7 +567,9 @@
   }
 
   .viewport .body-bar {
-    right: auto;
+    right: 0;
+    left: 0;
+    margin-inline: auto;
     bottom: var(--space-6);
     gap: var(--space-10);
     padding: 4px var(--space-10);

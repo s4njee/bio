@@ -6,6 +6,7 @@ import { type Answer, loadSpots, type Spots } from '../body/spots';
 import { countOf, loadFilm, type Slicer, slicerOf } from '../body/film';
 import { loadScan, type Way } from '../body/scan';
 import { subjectOf } from '../body/subjects';
+import { isOfVertebra } from '../body/spine';
 import type { BodyEngine } from '../engine';
 import { flipped, hasGlass, type Look, muchOf, readLink, type ScanId, writeLink } from './look';
 import { read, remember } from './preferences';
@@ -212,14 +213,19 @@ export function createApp() {
                 ? 'The simple answer: one direction for each spot.'
                 : 'The finer answer: every direction that can be told apart.',
           }
-        : look().hasFibres
+        : look().single
           ? {
-              name: 'Nerve fibres',
-              text: look().isByBundle
-                ? 'Measured in this one person. Each bundle has its own colour.'
-                : subjectOf(look().scan).fibres!.text,
+              name: `Vertebra ${look().single}`,
+              text: 'One bone, with its body, its arch and its projections.',
             }
-          : subjectOf(look().scan).steps[look().step]!,
+          : look().hasFibres
+            ? {
+                name: 'Nerve fibres',
+                text: look().isByBundle
+                  ? 'Measured in this one person. Each bundle has its own colour.'
+                  : subjectOf(look().scan).fibres!.text,
+              }
+            : subjectOf(look().scan).steps[look().step]!,
     loadBundles,
     spots,
     spotTrouble,
@@ -346,7 +352,14 @@ export function createApp() {
         return;
       }
       if (family.isFibre && !now.hasFibres) app.showFibres(true);
+      const isIn = body?.parts.some(
+        (one) =>
+          now.single &&
+          isOfVertebra(one.id, now.single) &&
+          (named ? familyOf(one.id) === family : one.id === id),
+      );
       change({
+        ...(!isIn && { single: null }),
         family: family.id,
         part: named ? null : id,
         flips:
@@ -361,10 +374,26 @@ export function createApp() {
       if (how.isNear) app.approach();
     },
     approach() {
+      if (!now.family && !now.single) return;
       const ids = [...(body?.parts ?? []), ...(bundles ?? [])]
         .map(({ id }) => id)
-        .filter((id) => (now.part ? id === now.part : familyOf(id)?.id === now.family));
+        .filter((id) => !now.single || isOfVertebra(id, now.single))
+        .filter((id) =>
+          now.part ? id === now.part : !now.family || familyOf(id)?.id === now.family,
+        );
       engine?.approach(new Set(ids));
+    },
+    /** One vertebra without its neighbours, or all of them again. */
+    showSingle(single: string | null) {
+      change({
+        single,
+        family: null,
+        part: null,
+        isAlone: false,
+        ...(single && { cut: null, step: 0, flips: new Set() }),
+      });
+      if (single) app.approach();
+      else engine?.fit();
     },
     setCut(way: Way | null) {
       const isOther = way !== now.cut;
@@ -422,7 +451,7 @@ export function createApp() {
       setTopicSignal('learn');
       change({ ...start, ...step.look });
       if (step.look.spots) engine?.faceSpots();
-      else if (step.near) app.approach();
+      else if (step.near || now.single) app.approach();
       else if (now.cut) engine?.face(now.cut);
       else engine?.fit();
     },

@@ -196,3 +196,56 @@ export const HEART_SOURCES: readonly Source[] = [
     url: 'https://www.nhlbi.nih.gov/health/heart/blood-flow',
   },
 ];
+
+export const SPINE_SOURCES: readonly Source[] = [
+  {
+    what: 'The scan and its outlines',
+    from: 'SPIDER, Zenodo record 10159290, patient 5',
+    url: 'https://zenodo.org/records/10159290',
+  },
+  {
+    what: 'How the outlines were made',
+    from: 'van der Graaf and others, Lumbar spine segmentation in MR images, Scientific Data, 2024',
+    url: 'https://doi.org/10.1038/s41597-024-03090-w',
+  },
+  {
+    what: 'Vertebrae, their projections and the discs',
+    from: 'OpenStax, Anatomy and Physiology, section 7.3',
+    url: `${BOOK}/7-3-the-vertebral-column`,
+  },
+  ...(
+    [
+      ['The joints between arches', 'Facet joint', 'Facet_joint'],
+      ['The end of the cord', 'Conus medullaris', 'Conus_medullaris'],
+      ['The nerve roots below it', 'Cauda equina', 'Cauda_equina'],
+      ['The needle for the liquid', 'Lumbar puncture', 'Lumbar_puncture'],
+    ] as const
+  ).map(([what, name, page]) => ({ what, from: `Wikipedia, ${name}`, url: `${WIKI}/${page}` })),
+];
+
+export const ROOT_SOURCES: readonly Source[] = [
+  {
+    what: 'The scans and the points along the roots',
+    from: 'Fudan University, lumbosacral MRI, Figshare collection 7372564, volunteer 4',
+    url: 'https://doi.org/10.6084/m9.figshare.c.7372564',
+  },
+  {
+    what: 'How they were made',
+    from: 'Liu and others, An open-access lumbosacral spine MRI dataset, Scientific Data, 2024',
+    url: 'https://doi.org/10.1038/s41597-024-03919-4',
+  },
+  {
+    what: 'Roots, knots and nerves',
+    from: 'OpenStax, Anatomy and Physiology, section 13.4',
+    url: `${BOOK}/13-4-the-peripheral-nervous-system`,
+  },
+  ...(
+    [
+      ['Which root feels which skin', 'Dermatome', 'Dermatome_(anatomy)'],
+      ['Which root moves which muscle', 'Myotome', 'Myotome'],
+      ['The horse’s tail', 'Cauda equina', 'Cauda_equina'],
+      ['The knee-jerk', 'Patellar reflex', 'Patellar_reflex'],
+      ['The large nerve of the leg', 'Sciatic nerve', 'Sciatic_nerve'],
+    ] as const
+  ).map(([what, name, page]) => ({ what, from: `Wikipedia, ${name}`, url: `${WIKI}/${page}` })),
+];

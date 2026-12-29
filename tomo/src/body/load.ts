@@ -9,7 +9,12 @@ export interface Part {
   readonly hu: number;
   readonly middle: readonly [number, number, number];
   /** Goes on beyond the end of the scan. */
+  /** Its lowest and highest corner, in mm. */
+  readonly low: readonly number[];
+  readonly high: readonly number[];
   readonly cut: boolean;
+  /** For a nerve root: how many mm of it were followed on the scan, and how many were filled in. */
+  readonly way?: readonly [number, number];
   /** Four numbers for each corner: left, up and front in 1/20 mm from the middle, and nothing. */
   readonly at: Int16Array;
   /** Which way is out, and how much light gets there, up to 127. */

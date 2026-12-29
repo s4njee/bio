@@ -33,6 +33,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:site": "vite build --mode site",
     "preview": "vite preview --port 4195 --strictPort",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",

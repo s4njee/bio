@@ -1,20 +1,21 @@
 # Tomo
 
-Four real scans to turn, peel, pull apart and cut: a torso from a CT, a brain from an MRI, a beating heart from an MRI film, and the nerve fibres measured in one living person. For learning, not for diagnosis.
+Six real scans to turn, peel, pull apart and cut: a torso from a CT, a brain from an MRI, a beating heart from an MRI film, the nerve fibres measured in one living person, a lower spine with every projection of its vertebrae, and the nerve roots at the end of a spinal cord. Each is another person. For learning, not for diagnosis.
 
-All four are live at https://scans.mk7s.dev.
+Five are live at https://scans.mk7s.dev. The heart isn't on the site any more, but it is here, and `pnpm dev` shows it.
 
 ![The brain whole, without its outer layer, and with only the deep parts left](docs/pictures/brain-peeled.webp)
 
-**Contents:** [What you can do](#what-you-can-do) · [Run it](#run-it) · [The brain](#the-brain) · [The nerve fibres](#the-nerve-fibres) · [How the brain is drawn](#how-the-brain-is-drawn) · [How sure each thing is](#how-sure-each-thing-is) · [Rebuild the brain](#rebuild-the-brain) · [The torso](#the-torso) · [The heart](#the-heart) · [One person’s fibres](#one-persons-fibres) · [Where things are](#where-things-are) · [Licences](#licences)
+**Contents:** [What you can do](#what-you-can-do) · [Run it](#run-it) · [The brain](#the-brain) · [The nerve fibres](#the-nerve-fibres) · [How the brain is drawn](#how-the-brain-is-drawn) · [How sure each thing is](#how-sure-each-thing-is) · [Rebuild the brain](#rebuild-the-brain) · [The torso](#the-torso) · [The heart](#the-heart) · [One person’s fibres](#one-persons-fibres) · [The spine](#the-spine) · [The nerve roots](#the-nerve-roots) · [Where things are](#where-things-are) · [Licences](#licences)
 
 ## What you can do
 
-- **Torso | Brain | Heart | Fibres** switches between the scans. Links have `scan=brain`, `scan=heart` or `scan=fibres`.
-- **Peel** takes off layer after layer: eight in the torso, seven in the brain, three in the brain with measured fibres, four in the heart, where the muscle first turns to glass.
+- **Torso | Brain | Heart | Fibres | Spine | Roots** switches between the scans. Links have `scan=brain`, `scan=heart` and so on.
+- **Peel** takes off layer after layer: eight in the torso, seven in the brain, three in the brain with measured fibres, four in the heart, where the muscle first turns to glass, five in the spine, four around the roots.
 - **Pull apart** moves the parts away from each other.
 - **Cut** shows the scan itself, across, from the front or from the side, in shades that suit different parts. The slices of the CT can be added up to a plain X-ray picture.
 - **Click** any part, in 3D or on a slice, to see what it is, how large it is and how bright.
+- **One vertebra** alone, from T12 to L5, and that one pulled apart into body, arch and projections. Links have `bone=L3`.
 - **Nerve fibres** turns the brain to glass and lights up its main bundles. In _Fibres_ the colour is the direction, or the bundle.
 - **Where fibres cross** shows, spot by spot, what was measured, with a simple answer and a finer one.
 - **The heart beats**, at half or real speed. It can be stopped with Space and gone through by hand.
@@ -33,7 +34,7 @@ Node 22.12 or newer, and [pnpm](https://pnpm.io).
 
 The finished shapes and slices are in `public/`, so none of the scans have to be downloaded to run the page.
 
-To publish: `pnpm build`, then `npx wrangler@4 deploy`. Only `dist/` goes out.
+To publish: `pnpm build:site`, then `npx wrangler@4 deploy`. Only `dist/` goes out. `build:site` leaves out the scans that `NOT_ON_THE_SITE` in `vite.config.ts` names; `pnpm build` holds all six.
 
 ## The brain
 
@@ -300,6 +301,46 @@ The steps in `scripts/tracking` need Python with dipy and nibabel, and 2 GB of r
     python -I scripts/crossings.py sources/person sources/person public/fibres                 # needs dipy
     python -I scripts/paths.py sources/person <working folder> public/fibres                   # 7 seconds
 
+## The spine
+
+![A lower spine, and one of its vertebrae pulled apart](docs/pictures/spine.webp)
+
+Patient 5 of [SPIDER, Zenodo 10159290](https://zenodo.org/records/10159290), by Jasper W. van der Graaf and others ([Scientific Data, 2024](https://doi.org/10.1038/s41597-024-03090-w)): a man of 35 with low back pain, scanned with a magnet of 1.5 tesla. The collection holds 218 patients. This one was chosen because his picture is fine in all three directions and his discs are nearly even; the lowest three bulge slightly.
+
+The makers outlined each vertebra as one piece, the discs and the canal. `scripts/spine.py` does the rest by rules, not by hand:
+
+- **Projections.** Each vertebra is split into body, arch, rear projection, two side projections and four joint projections, by where the bone narrows. In life there is no seam at these places. Someone else might cut a few millimetres further in or out.
+- **Bones.** A thin bridge ties the rear projection of L3 to its arch. It is that thin in the outlines too, probably because the MRI shows hard bone as black as the ligaments around it.
+- **The cord and the roots** in the canal are what is dark in the bright liquid. Where the cord ends was judged by eye. In this scan the single roots can't be told apart, so they are one shape.
+- T11 is cut off by the edge of the scan and was left out. T12 has no side projections here, because they are too short to be told from the arch.
+
+To rebuild it (two files from the page above; Python with numpy, scipy, scikit-image and Pillow):
+
+    python -I scripts/spine.py sources/spine <working folder> public/spine
+    python -I scripts/prepare.py surfaces <working folder>
+    node scripts/pack.ts <working folder> public/spine
+
+## The nerve roots
+
+![The end of a spinal cord with its roots, and one slice across them](docs/pictures/roots.webp)
+
+Volunteer 4 of 14 of the [lumbosacral set of Fudan University, Figshare 7372564](https://doi.org/10.6084/m9.figshare.c.7372564), by Jionghui Liu, Wenqi Zhang and others ([Scientific Data, 2024](https://doi.org/10.1038/s41597-024-03919-4)). All were healthy students, scanned with a magnet of 3 tesla, and agreed in writing that their pictures are shared. The page on Figshare names no licence; the description file in the dataset says CC BY 4.0. This is another person than the one in _Spine_.
+
+| What you see | Where it comes from |
+|---|---|
+| Cord, and the outline of the upper sac | Drawn by the makers on fine slices (0.35 mm wide, 1.8 mm apart) |
+| Seven pairs of roots, L1 to S2, upper part | Points the makers set by hand from slice to slice, 6 to 9 cm for each root |
+| The same roots, lower part | **Filled in here.** The makers marked only the ganglion at the end. The way between keeps to the sac and leaves it shortly before the ganglion. It is 1 cm for L1 and 20 cm for S2 |
+| All other threads | What is dark in the liquid of the fine slices, joined from slice to slice by `scripts/roots.py`. Threads that touch melt into one |
+| Lower sac | Brightness on slices from the side that are 3.3 mm apart, so its left and right edges are rough |
+
+The 3D model in the dataset joins the last hand-set point and the ganglion with one smooth curve. In this person the curves for S1 and S2 leave the sac backwards and run through bone, so they weren't used.
+
+To rebuild it (three files of volunteer 4 and `markers.zip`):
+
+    python -I scripts/roots.py sources/roots <working folder> public/roots    # 35 seconds
+    node scripts/pack.ts <working folder> public/roots
+
 ## Where things are
 
 - `src/body`: what there is in each scan (`subjects.ts` ties it together), and how the files are read
@@ -307,7 +348,7 @@ The steps in `scripts/tracking` need Python with dipy and nibabel, and 2 GB of r
 - `src/state`: what is set, and how it goes into the link
 - `src/learn`: tour, words, sources
 - `src/ui`: the page
-- `scripts`: from the scans to the files in `public`. `node scripts/shots.ts <folder>` takes pictures of all four scans while `pnpm dev` runs
+- `scripts`: from the scans to the files in `public`. `node scripts/shots.ts <folder>` takes pictures of all six scans while `pnpm dev` runs
 - `design-system`: the colours, icons and fonts that the page is built from
 - `sources`: the downloaded scans. They aren't kept in git
 
@@ -317,6 +358,8 @@ The steps in `scripts/tracking` need Python with dipy and nibabel, and 2 GB of r
 |---|---|
 | Brain scan, heart scan, measured fibres | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Torso | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Jakob Wasserthal, University Hospital Basel. Changed as described above |
+| Spine | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Jasper W. van der Graaf and others, Radboud University Medical Center. Changed as described above |
+| Nerve roots | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) according to the dataset's own description file, Jionghui Liu, Wenqi Zhang and others, Fudan University. Changed as described above |
 | Nerve fibres of the donated brain | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Maëlig Chauvel, Bastien Herlin, Ivy Uszynski, Cyril Poupon. Changed as described above |
 | Names of the brain's parts | TemplateFlow's `tpl-MNI152NLin2009cAsym`, which asks for this notice: Copyright © 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University |
 

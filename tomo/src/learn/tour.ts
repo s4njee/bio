@@ -326,3 +326,144 @@ export const HEART_TOUR: readonly TourStep[] = [
     look: { apart: 1 },
   },
 ];
+
+export const SPINE_TOUR: readonly TourStep[] = [
+  {
+    title: 'A real lower back',
+    text: [
+      'It belongs to a man of 35, who had back pain and lay in an [[mri|MRI]] scanner. You see six of his 24 loose [[vertebra|vertebrae]] from behind: T12, the last one of the chest, and L1 to L5 below it.',
+      'The red bumps are the ones you can feel under the skin of your own back.',
+    ],
+    look: {},
+  },
+  {
+    title: 'One vertebra, taken to pieces',
+    text: [
+      'This is L3 alone. The thick body at the front carries the weight. The arch behind it makes a ring. From the arch grow the projections: red to the back, blue to the sides, green up and purple down.',
+      'In life all of this is one single bone. It was cut here only to show its pieces.',
+    ],
+    look: { single: 'L3', apart: 0.8 },
+    question: {
+      ask: 'How many projections are there?',
+      answer:
+        'Seven: one to the back, two to the sides, two up and two down. The first three are levers for muscles. The other four are joints.',
+    },
+  },
+  {
+    title: 'How they hold together',
+    text: [
+      'The green projections of one vertebra reach up to the purple ones of the next. Where they meet there is a small [[facet-joint|joint]] on each side.',
+      'So each vertebra rests on three points: the disc in front and two joints behind.',
+    ],
+    look: { family: 'spine-upper' },
+  },
+  {
+    title: 'A canal made of rings',
+    text: [
+      'Without the projections only the arches are left. They lie above each other like rings and leave a canal for the nerves.',
+      'Between two arches there is a gap on each side. A pair of nerves goes out at every storey.',
+    ],
+    look: { step: 1 },
+  },
+  {
+    title: 'The cord ends early',
+    text: [
+      'The yellow cone is the end of the spinal cord. In this man it lies beside L1. Below it only nerve roots run on through the liquid, like the hairs of a horse’s tail.',
+    ],
+    look: { step: 2, family: 'spine-cord' },
+    question: {
+      ask: 'Doctors sometimes need a little of this liquid. Why do they put the needle in below L2 or L3?',
+      answer:
+        'Because in nearly all grown-ups the cord has ended there. The loose roots mostly slip aside, while the cord couldn’t.',
+    },
+  },
+  {
+    title: 'The same on the scan',
+    text: [
+      'This [[slice]] goes through the middle, from the side. The white band is the liquid. The grey strand in it is the cord, and where it ends you can see fine threads going on.',
+      'To the left of the band are the bodies, stacked like bricks. To its right you see the rear projections.',
+    ],
+    look: { cut: 'side', at: { top: 254, front: 120, side: 88 }, window: 'nerves' },
+  },
+  {
+    title: 'What a disc looks like',
+    text: [
+      'With other shades you can see into the discs. The core holds more water, so it is brighter than the ring around it.',
+      'With age most discs dry out and get darker. That alone needn’t hurt: many people without any pain have dark discs.',
+    ],
+    look: { cut: 'side', at: { top: 254, front: 120, side: 88 }, window: 'bone' },
+  },
+  {
+    title: 'All of it at once',
+    text: [
+      'Pull it apart and turn it. Then pick any vertebra under *Intro* and compare it with its neighbours. The projections of L5 are quite different from those of L1.',
+    ],
+    look: { apart: 1 },
+  },
+];
+
+export const ROOT_TOUR: readonly TourStep[] = [
+  {
+    title: 'The lower end of the spinal cord',
+    text: [
+      'You look at a healthy volunteer from behind. The bones are not shown. What you see is the sac inside the spine, made of glass here, with the cord and its nerve [[root|roots]] in it.',
+      'All of it is as long as from your waist to your seat, and hardly wider than a thumb.',
+    ],
+    look: {},
+  },
+  {
+    title: 'Every dot is a root',
+    text: [
+      'This is one [[slice]] straight across, just at the cone where the cord ends. The white is liquid. The grey disc in it is the cord, and each dark dot around it is a nerve root, cut across.',
+    ],
+    look: { cut: 'top', at: { top: 622, front: 90, side: 100 } },
+    question: {
+      ask: 'Why do the dots lie at the back and not all around?',
+      answer:
+        'The person lay on their back in the scanner. The roots are a little heavier than the liquid, so they sink. Those at the front hang from the cord.',
+    },
+  },
+  {
+    title: 'Two and a half centimetres further down',
+    text: [
+      'The cord is gone. Only the roots go on, side by side. Move the slider under the slice to follow them up and down.',
+    ],
+    look: { cut: 'top', at: { top: 557, front: 90, side: 100 } },
+  },
+  {
+    title: 'The horse’s tail',
+    text: [
+      'Without the sac you see why doctors call it the cauda equina, Latin for a horse’s tail. The orange threads are all that the fine slices show. A computer joined the dots from slice to slice.',
+    ],
+    look: { step: 1, family: 'roots-threads' },
+    near: true,
+  },
+  {
+    title: 'Seven pairs with a name',
+    text: [
+      'These were followed by hand. Each leaves the cord high up, runs down inside, and goes out far below. L1 gets away after 9 cm. S2 travels about 26 cm.',
+    ],
+    look: { step: 2 },
+    question: {
+      ask: 'Why so far? The nerves could leave the cord right beside their exits.',
+      answer:
+        'In a small embryo they do. Then the spine grows much more than the cord, and the roots are drawn out into long threads.',
+    },
+  },
+  {
+    title: 'One root, one strip of skin',
+    text: [
+      'L5 is lit now. It brings in what you feel at the outer side of the lower leg and on top of the foot, and lifts your big toe.',
+      'So if a slipped disc presses on this root, it is the foot that tingles, though the trouble is in the back.',
+    ],
+    look: { step: 2, family: 'root-l5', isAlone: true },
+  },
+  {
+    title: 'What was filled in',
+    text: [
+      'The upper half was measured finely. Below it, only the knots at the ends were marked. The stretch between was filled in for this page, inside the sac. So trust the ends and the upper half more than the way between them.',
+      'Look at the side slice: the upper part comes from the finer scan, the rest from a coarser one of the same person.',
+    ],
+    look: { cut: 'side', at: { top: 557, front: 90, side: 100 } },
+  },
+];

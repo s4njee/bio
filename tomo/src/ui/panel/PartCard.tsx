@@ -5,6 +5,7 @@ import { Button } from '../primitives/Button';
 import { Toggle } from '../primitives/Toggle';
 import { Brightness } from './Brightness';
 import { Fill } from './Fill';
+import { Singles } from './Singles';
 import { Text } from './Term';
 
 /** 1721.3 → 1.7 litres, 155 → 155 ml. */
@@ -94,7 +95,7 @@ export function PartCard() {
           <dd class="number">
             {app.look().scan === 'torso'
               ? `${String(brightness()).replace('-', '−')} HU on average`
-              : `${brightness()}, where white matter is 100`}
+              : `${brightness()}, where ${app.subject().yardstick} is 100`}
           </dd>
         </div>
       </dl>
@@ -103,6 +104,34 @@ export function PartCard() {
       </Show>
     </section>
   );
+  /** The tubes all have the same thickness, so only their length says something. */
+  const Followed = () => {
+    const cm = (k: 0 | 1) =>
+      chosen().reduce((sum, { way }) => sum + way![k], 0) / chosen().length / 10;
+    return (
+      <section>
+        <h3>In this scan</h3>
+        <dl class="facts">
+          <div>
+            <dt>Length</dt>
+            <dd class="number">about {Math.round(cm(0) + cm(1))} cm</dd>
+          </div>
+          <div>
+            <dt>Followed on the scan</dt>
+            <dd class="number">{cm(0).toFixed(0)} cm</dd>
+          </div>
+          <div>
+            <dt>Filled in here</dt>
+            <dd class="number">{cm(1).toFixed(0)} cm</dd>
+          </div>
+        </dl>
+        <p class="faint">
+          From where it leaves the cord to its{' '}
+          <Text text="[[ganglion|knot]]. What was filled in keeps to the sac, but nobody has seen it." />
+        </p>
+      </section>
+    );
+  };
   const isOwn = () => !!app.subject().fibres?.isOwn;
   const sum = (what: 'strands' | 'all') => threads().reduce((all, one) => all + one[what], 0);
   const Threads = () => (
@@ -188,13 +217,21 @@ export function PartCard() {
           <Show
             when={one.isFibre}
             fallback={
-              <Show when={app.body()?.beat} fallback={<Measured />}>
+              <Show
+                when={app.body()?.beat}
+                fallback={
+                  <Show when={chosen()[0]?.way} fallback={<Measured />}>
+                    <Followed />
+                  </Show>
+                }
+              >
                 <Beating />
               </Show>
             }
           >
             <Threads />
           </Show>
+          <Singles />
           <Show when={ids().length > 1}>
             <section>
               <h3>One by one</h3>

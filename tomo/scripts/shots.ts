@@ -41,4 +41,18 @@ await Promise.all([
   take('fibres-cut', '#/?scan=fibres&fibres=off&cut=front-88&light=ways'),
   take('fibres-phone', '#/?scan=fibres', 390, 844),
 ]);
+await Promise.all([
+  take('spine', '#/?scan=spine'),
+  take('spine-one', '#/?scan=spine&bone=L3&apart=60'),
+  take('spine-apart', '#/?scan=spine&apart=100'),
+  take('spine-cut', '#/?scan=spine&cut=top-254&colours=on'),
+  take('spine-phone', '#/?scan=spine', 390, 844),
+]);
+await Promise.all([
+  take('roots', '#/?scan=roots'),
+  take('roots-threads', '#/?scan=roots&peel=1&part=roots-threads'),
+  take('roots-apart', '#/?scan=roots&peel=2&apart=100'),
+  take('roots-cut', '#/?scan=roots&cut=top-557'),
+  take('roots-phone', '#/?scan=roots', 390, 844),
+]);
 await browser.close();

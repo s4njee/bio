@@ -15,8 +15,8 @@
 </div>
 
 Three web applications that show biology at scales people rarely get to see properly: one protein
-atom by atom, the crowd of molecules that fills a living cell, and a whole body, brain and heart as
-a scanner saw them. All run entirely in the browser — no install, no account, and files you open
+atom by atom, the crowd of molecules that fills a living cell, and bodies, brains and a spine as a
+scanner saw them. All run entirely in the browser — no install, no account, and files you open
 never leave your computer. They share a visual language, so moving between them feels like turning a
 dial on the same microscope rather than opening a different program.
 
@@ -30,7 +30,7 @@ which.
 |---|---|---|---|
 | **Heme** | A protein viewer with PyMOL's command language, selections, structure analysis and figure export. Takes a student from "I have a PDB ID" to a figure for a lab report. | [heme-3mu.pages.dev](https://heme-3mu.pages.dev) | [`heme/`](heme) (submodule → [s4njee/heme](https://github.com/s4njee/heme)) |
 | **Mesoscale** | Twenty-nine places inside cells and four biochemical reactions, drawn at true scale and true crowding, most of them moving. | [mesoscale.mk7s.dev](https://mesoscale.mk7s.dev) | [`mesoscale/`](mesoscale) |
-| **Tomo** | A torso, a brain, a beating heart and one person’s nerve fibres from real CT and MRI scans, to peel, pull apart and cut. | [scans.mk7s.dev](https://scans.mk7s.dev) | [`tomo/`](tomo) |
+| **Tomo** | A torso, a brain, one person’s nerve fibres, a spine and its nerve roots from real CT and MRI scans, to peel, pull apart and cut. | [scans.mk7s.dev](https://scans.mk7s.dev) | [`tomo/`](tomo) |
 
 ### Heme
 
@@ -53,9 +53,11 @@ where a structure does not exist, the page says so.
 
 ### Tomo
 
-Four real scans to turn, peel layer by layer, pull apart and cut: a woman's torso from a CT, a
-donated brain from an MRI that took about a hundred hours, a heart from an MRI film, beating, and
-the nerve fibres measured in one living person, with the places where they cross.
+Real scans to turn, peel layer by layer, pull apart and cut: a woman's torso from a CT, a donated
+brain from an MRI that took about a hundred hours, the nerve fibres measured in one living person,
+with the places where they cross, a man's lower spine with every projection of its vertebrae, and
+the roots at the end of a volunteer's spinal cord. A sixth, a beating heart from an MRI film, isn't
+on the site, but it is in the source and shows when you run it yourself.
 The shapes come from the scans and not from drawings, and a cut always shows the scan behind them.
 The brain can be turned to glass, which lights up its main nerve fibres. Those are an average of 39
 other people, fitted to the same shape. For learning, not for diagnosis.
@@ -106,8 +108,12 @@ names its sources:
   [OpenNeuro ds002179](https://openneuro.org/datasets/ds002179) by Edlow and others (CC0). Its nerve
   fibres are from the [atlas](https://zenodo.org/records/7308510) of Chauvel, Herlin, Uszynski and
   Poupon (CC BY 4.0). The heart is from the
-  [Sunnybrook Cardiac Data](https://www.cardiacatlas.org/sunnybrook-cardiac-data/) (CC0). All were
-  changed, as Tomo's README describes.
+  [Sunnybrook Cardiac Data](https://www.cardiacatlas.org/sunnybrook-cardiac-data/) (CC0). The
+  spine is patient 5 of [SPIDER](https://zenodo.org/records/10159290) by van der Graaf and others (CC
+  BY 4.0). The nerve roots are volunteer 4 of the
+  [lumbosacral set](https://doi.org/10.6084/m9.figshare.c.7372564) of Fudan University by Liu, Zhang
+  and others (CC BY 4.0, by the dataset's own description file). All were changed, as Tomo's README
+  describes.
 - Full lists for Heme and Mesoscale, with the licence of every third-party component, are in
   their `public/licenses.txt` and `docs/`.
 

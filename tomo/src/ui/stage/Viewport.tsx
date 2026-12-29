@@ -4,6 +4,7 @@ import { Color, Vector3 } from 'three';
 import type { Body } from '../../body/load';
 import type { Slicer } from '../../body/film';
 import type { Way } from '../../body/scan';
+import { levelOf } from '../../body/spine';
 import { tellOf } from '../../body/spots';
 import { subjectOf } from '../../body/subjects';
 import { BodyEngine, type Cutting } from '../../engine';
@@ -37,8 +38,10 @@ export function waysApart(
     if (!part || !family) return [0, 0, 0];
     const [x, y, z] = at(part);
     const { sum, n } = middles.get(family.id)!;
-    // Those of one family also move away from each other a little.
-    const up = 0.3 * (y - sum / n);
+    // Those of one family also move away from each other a little. All of one vertebra stay together.
+    const level = levelOf(id);
+    const bone = level && !id.startsWith('spine_disc') && parts.get(`spine_body_${level}`);
+    const up = level ? 0.42 * (bone ? at(bone)[1] : y) : 0.3 * (y - sum / n);
     if (family.apart) {
       const [left, high, front] = family.apart;
       // Both forearms are one piece, so they can only go up.
@@ -249,7 +252,7 @@ export function Viewport() {
     if (look.cut) engine.face(look.cut);
     else engine.fit(true);
     if (look.spots) engine.faceSpots(true);
-    if (look.family && !look.cut) app.approach();
+    if ((look.family || look.single) && !look.cut) app.approach();
     setTurned(false);
   };
   const stop = () => {
@@ -271,9 +274,12 @@ export function Viewport() {
   };
 
   const goBack = () => {
-    const { cut, spots } = app.now();
+    const { cut, spots, single } = app.now();
     if (spots) engine?.faceSpots();
-    else if (cut) engine?.face(cut);
+    else if (single && !cut) {
+      app.change({ family: null, part: null, isAlone: false });
+      app.approach();
+    } else if (cut) engine?.face(cut);
     else engine?.fit();
     setTurned(false);
   };

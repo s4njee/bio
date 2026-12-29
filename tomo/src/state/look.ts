@@ -1,9 +1,10 @@
 import { type Family, familyNamed, familyOf } from '../body/families.ts';
 import type { Answer } from '../body/spots.ts';
 import type { Way, WindowId } from '../body/scan.ts';
+import { isOfVertebra } from '../body/spine.ts';
 import { subjectOf } from '../body/subjects.ts';
 
-export type ScanId = 'torso' | 'brain' | 'heart' | 'fibres';
+export type ScanId = 'torso' | 'brain' | 'heart' | 'fibres' | 'spine' | 'roots';
 
 /** All that can be set, and all that a link keeps. */
 export interface Look {
@@ -16,6 +17,8 @@ export interface Look {
   readonly family: string | null;
   readonly part: string | null;
   readonly isAlone: boolean;
+  /** The one vertebra that is left, without its neighbours. */
+  readonly single: string | null;
   /** Whether nerve fibres light up, in a brain of glass. */
   readonly hasFibres: boolean;
   /** Whether each bundle has a colour of its own, where the colour could also tell the direction. */
@@ -48,7 +51,7 @@ export const isMarked = (look: Look, part: string): boolean =>
 /** 1 for what is there, 0 for what isn’t, and little for what only hints at the rest. */
 export function muchOf(look: Look, part: string): number {
   const family = familyOf(part);
-  if (!family) return 0;
+  if (!family || (look.single && !isOfVertebra(part, look.single))) return 0;
   if (look.hasFibres) {
     const isPicked = family.id === look.family && (!look.part || look.part === part);
     if (isPicked && !family.isFibre) return isShown(look, family) ? 1 : 0;
@@ -72,7 +75,8 @@ const isGlassAt = (look: Look, { glassAt }: Family): boolean =>
 /** Whether anything has turned to glass. */
 export const hasGlass = (look: Look): boolean =>
   look.hasFibres ||
-  (!(look.isAlone && look.family) &&
+  (!look.single &&
+    !(look.isAlone && look.family) &&
     subjectOf(look.scan).families.some((one) => isGlassAt(look, one) && isShown(look, one)));
 
 /** The set with one of them put in or taken out. */
@@ -97,6 +101,7 @@ export function writeLink(look: Look): string {
   if (look.part) query.set('part', look.part);
   else if (look.family) query.set('part', look.family);
   if (look.isAlone && look.family) query.set('alone', 'on');
+  if (look.single) query.set('bone', look.single);
   if (look.hasFibres !== start.hasFibres && !look.spots)
     query.set('fibres', look.hasFibres ? 'on' : 'off');
   if (look.isByBundle) query.set('by', 'bundle');
@@ -115,12 +120,12 @@ const whole = (text: string | null | undefined, most: number) => {
   return text && Number.isFinite(n) ? Math.max(0, Math.min(most, Math.round(n))) : null;
 };
 
-const SCANS: readonly ScanId[] = ['torso', 'brain', 'heart', 'fibres'];
+const SCANS: readonly ScanId[] = ['torso', 'brain', 'heart', 'fibres', 'spine', 'roots'];
 
 /** Takes what can be used, and leaves the rest as it is at the start. */
 export function readLink(hash: string): Look {
   const query = new URLSearchParams(hash.split('?')[1] ?? '');
-  const { start, families, steps, windows, fibres, spotsAt } = subjectOf(
+  const { start, families, steps, windows, fibres, spotsAt, singles } = subjectOf(
     SCANS.find((id) => id === query.get('scan')) ?? 'torso',
   );
   const wanted = query.get('part');
@@ -141,6 +146,7 @@ export function readLink(hash: string): Look {
     family: family?.id ?? null,
     part: family && !named ? wanted : null,
     isAlone: !!family && query.get('alone') === 'on',
+    single: singles?.find((one) => one === query.get('bone')) ?? null,
     hasFibres,
     isByBundle: !!fibres?.isOwn && query.get('by') === 'bundle',
     spots,

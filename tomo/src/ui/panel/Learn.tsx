@@ -42,6 +42,12 @@ export function Learn() {
             <Match when={app.look().scan === 'fibres'}>
               <PersonCredit />
             </Match>
+            <Match when={app.look().scan === 'spine'}>
+              <SpineCredit />
+            </Match>
+            <Match when={app.look().scan === 'roots'}>
+              <RootCredit />
+            </Match>
           </Switch>
           <p>
             This page is for learning. Don’t use it to judge a scan of your own. Ask your doctor.
@@ -130,6 +136,48 @@ const PersonCredit = () => (
       program DIPY. The paths set out from each of 215,841 spots of white matter, and 197,450 of
       them were kept. For the arch and the path along the temporal lobe the computer set out again,
       more densely, and added 608,601 paths.
+    </p>
+  </>
+);
+
+const SpineCredit = () => (
+  <>
+    <p>
+      Patient 5 of the SPIDER collection, a man of 35, scanned in one of four Dutch hospitals
+      between 2019 and 2022. The names had been removed. Jasper van der Graaf and others at the
+      Radboud University Medical Center put it together. It is under the licence{' '}
+      <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">
+        CC BY 4.0
+      </a>
+      , which allows this use.
+    </p>
+    <p>
+      Changed here: the outlines were smoothed, and each vertebra was split into its body, its arch
+      and its projections. The cord and the roots were told from the liquid by how bright they are.
+      T11 and the disc below it were left out.
+    </p>
+  </>
+);
+
+const RootCredit = () => (
+  <>
+    <p>
+      Volunteer 4 of 14 of a collection from Fudan University in Shanghai, scanned in 2023 and
+      shared with their written consent. Jionghui Liu and others made it to help plan implants that
+      stimulate the spinal cord. It is under the licence{' '}
+      <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">
+        CC BY 4.0
+      </a>
+      , which allows this use.
+    </p>
+    <p>
+      Theirs are the outlines of the cord and of the upper sac, the points along the roots, and the
+      places of the knots.
+    </p>
+    <p>
+      Changed or made here: the lower sac, the threads without a name, and the way of the roots
+      below the fine slices. In the 3D model of the collection that way is one smooth curve, which
+      leaves the sac at S1 and S2.
     </p>
   </>
 );

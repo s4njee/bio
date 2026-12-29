@@ -56,6 +56,8 @@ function arrays(path: string): Record<string, { data: Buffer; shape: number[] }>
 const goalOf = (name: string, cm3: number): number => {
   if (beat) return Math.max(4000, 1500 * Math.sqrt(cm3));
   if (mm > 1) return Math.max(1200, 420 * Math.sqrt(cm3));
+  if (name === 'roots_threads') return 110_000;
+  if (/^roots_[LS]\d/.test(name)) return 3200;
   if (/^white_/.test(name)) return 62_000;
   if (/^person_(outer|white|cerebellum)/.test(name)) return 48_000;
   if (/^cerebellum_(left|right)$/.test(name)) return 52_000;

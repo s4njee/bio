@@ -186,6 +186,11 @@ button:disabled {
   background: var(--bg-control);
 }
 
+.segmented-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
 .segmented button {
   height: var(--h-control);
   padding: 0 var(--space-10);

@@ -353,6 +353,50 @@ test('the blur can be turned off, and stays off', async ({ page }) => {
   await expect(page.getByRole('menuitem', { name: 'Blur what is out of focus' })).toBeVisible();
 });
 
+test('opens the spine, and takes one vertebra to pieces', async ({ page }) => {
+  await open(page, './#/?scan=spine');
+  await expect(page).toHaveTitle('Spine – Tomo');
+  const whole = await lit(page, '.viewport canvas');
+  await page.getByRole('button', { name: 'L3', exact: true }).click();
+  await expect(page.locator('.toolbar-title')).toContainText('Vertebra L3');
+  await expect(page).toHaveURL(/bone=L3/);
+  await expect.poll(() => lit(page, '.viewport canvas')).not.toBeCloseTo(whole, 3);
+  await page.getByRole('slider', { name: 'Pull apart' }).fill('80');
+  // A family that this vertebra has stays with it. One that it hasn’t brings all of them back.
+  await page.getByRole('button', { name: 'Rear projections', exact: true }).click();
+  await expect(page.locator('.side-panel h2')).toHaveText(/Rear projections/);
+  await expect(page).toHaveURL(/bone=L3/);
+  await page.getByRole('button', { name: 'Discs', exact: true }).click();
+  await expect(page).not.toHaveURL(/bone=/);
+});
+
+test('cuts the spine, and names what is on the slice', async ({ page }) => {
+  await open(page, './#/?scan=spine&cut=side-88&light=nerves');
+  await expect(page.getByText('Front', { exact: true }).last()).toBeVisible();
+  await expect.poll(() => lit(page, '.slice')).toBeGreaterThan(0.1);
+  const box = (await page.locator('.slice-pane canvas').boundingBox())!;
+  const names = new Set<string>();
+  for (let i = 1; i < 30; i++) {
+    await page.mouse.move(box.x + (box.width * i) / 30, box.y + box.height * 0.42);
+    names.add(
+      (await page.locator('.slice-pane').innerText()).match(/(Body|Disc|Liquid|Rear)[^\n]*/)?.[0] ??
+        '',
+    );
+  }
+  expect([...names].join()).toMatch(/Body of L|Disc below L/);
+  expect([...names].join()).toMatch(/Liquid in the canal/);
+});
+
+test('shows the nerve roots, and how much of one was filled in', async ({ page }) => {
+  await open(page, './#/?scan=roots');
+  await expect(page).toHaveTitle('Roots – Tomo');
+  await expect.poll(() => lit(page, '.viewport canvas')).toBeGreaterThan(0.01);
+  await page.getByRole('button', { name: 'S2', exact: true }).click();
+  await expect(page.locator('.side-panel')).toContainText('Filled in here');
+  await page.locator('.chip', { hasText: 'S2, left' }).click();
+  await expect(page).toHaveURL(/part=roots_S2_left/);
+});
+
 test('the heart beats, stops, and can be gone through by hand', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await open(page);
@@ -443,6 +487,21 @@ test.describe('on a phone', () => {
     expect(bar.x).toBeGreaterThanOrEqual(0);
     expect(bar.x + bar.width).toBeLessThanOrEqual(390);
   });
+  test('spine and roots fit too, also with the cut open', async ({ page }) => {
+    for (const link of [
+      'scan=spine',
+      'scan=roots',
+      'scan=spine&cut=top-254',
+      'scan=roots&cut=top-557',
+    ]) {
+      await page.goto('about:blank');
+      await open(page, `./#/?${link}`);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+        await page.evaluate(() => window.innerWidth),
+      );
+    }
+  });
+
   test('the heart fits too, also with the cut open', async ({ page }) => {
     await open(page, './#/?scan=heart&cut=front-2');
     await expect.poll(() => lit(page, '.slice')).toBeGreaterThan(0.2);

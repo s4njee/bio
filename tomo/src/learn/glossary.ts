@@ -143,7 +143,25 @@ export const GLOSSARY: readonly Entry[] = [
     id: 'vertebra',
     word: 'Vertebra',
     short: 'One bone of the spine.',
-    more: 'They are counted from the top: C1 to C7 in the neck, T1 to T12 in the chest, and L1 to L5 in the lower back. The letters stand for cervical, thoracic and lumbar.',
+    more: 'They are counted from the top: C1 to C7 in the neck, T1 to T12 in the chest, and L1 to L5 in the lower back. The letters stand for cervical, thoracic and lumbar. Most have a thick body in front, an arch behind it, and seven projections: one to the back, two to the sides and four that form [[facet-joint|joints]].',
+  },
+  {
+    id: 'root',
+    word: 'Nerve root',
+    short: 'The first stretch of a nerve, where it leaves the spinal cord.',
+    more: 'At each level there are two on each side. The one at the back brings in what the body feels. The one at the front sends out commands to the muscles. They join shortly after they have left the canal.',
+  },
+  {
+    id: 'ganglion',
+    word: 'Ganglion',
+    short: 'A knot of nerve cells outside the brain and the cord.',
+    more: 'Each back [[root]] has one, close to where it leaves the spine. In it lie the cells whose fibres reach the skin on one end and the cord on the other. The longest go from the lower back to the big toe.',
+  },
+  {
+    id: 'facet-joint',
+    word: 'Facet joint',
+    short: 'One of the small joints between the arches of two vertebrae.',
+    more: 'There is one on each side. They guide how the spine can bend and twist. Their gliding surfaces are covered with [[cartilage]], and are only one or two centimetres wide.',
   },
 ];
 
