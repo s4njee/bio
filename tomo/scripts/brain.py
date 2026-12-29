@@ -4,7 +4,7 @@
     python prepare.py surfaces <working folder>
 
 The scan: a donated brain at 7 tesla, OpenNeuro ds002179 (CC0), by Edlow and others, 2019, in the
-version of half a millimetre that was brought to the shape of the standard brain MNI 2009b.
+version of half a millimetre that was brought to the shape of the standard brain (MNI; the dataset does not say which version).
 The map of names: FreeSurfer's labels of the standard brain MNI 2009c, from TemplateFlow.
 
 All shapes come from the scan. The map only says which name belongs where, because the folds of

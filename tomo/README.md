@@ -47,10 +47,10 @@ The dataset offers several versions of the same brain. Tomo uses `Synthesized_FL
 | Choice | Why |
 |---|---|
 | Half a millimetre between points, 74 MB | The version with every detail is 7.3 GB, and the one in between 1.2 GB. Half a millimetre still shows the cortex, which is 2 to 4 mm thick, and the file can be worked through in a minute. |
-| The synthesized picture | It is computed from all four settings together, not taken from one of them. |
+| The synthesized picture | The dataset computes it from the measurements at the different settings, instead of taking one of them as it is. How exactly wasn't found. |
 | Already brought to the standard brain | Only so can a map of names be laid over it. |
 
-**What the last choice costs.** The standard brain (MNI 2009b, asymmetric) is an average with a size and shape of its own, and hers was stretched to match it. So no volume on the page is exactly hers. All tissue together comes to 1,790 ml here, which is much more than most real brains have. The page says that the brain was stretched. Shapes and neighbours are right, sizes are only good for comparing parts with each other.
+**What the last choice costs.** The standard brain, made at the Montreal Neurological Institute (MNI), is an average with a size and shape of its own, and hers was stretched to match it. It exists in several versions, and the dataset's description doesn't say which one was used. So no volume on the page is exactly hers. All tissue together comes to 1,790 ml here, which is much more than most real brains have. The page says that the brain was stretched. Shapes and neighbours are right, sizes are only good for comparing parts with each other.
 
 In this kind of picture grey matter is _brighter_ than white matter, the other way round than in many hospital scans. MRI has no fixed scale, so on the page her white matter is set to 100. On that scale the cortex lies at about 135, the pallidum at 82 and the liquid in the ventricles at 36.
 
@@ -136,7 +136,7 @@ One thing looks like a mistake and isn't: the lower end of the **stem is bent ba
 
 ### They aren't hers
 
-No fibres can be followed in her scan: it holds brightness, not directions. The fibres come from [Ginkgo Chauvel's deep white matter atlas of the human brain](https://zenodo.org/records/7308510) by Maëlig Chauvel, Bastien Herlin, Ivy Uszynski and Cyril Poupon, 2022, under CC BY 4.0. It was made from scans of 39 living people of the Human Connectome Project, and lies in the standard brain MNI 2009c. Her scan had been stretched to nearly the same one, so the two can be laid over each other.
+No fibres can be followed in her scan: it holds brightness, not directions. The fibres come from [Ginkgo Chauvel's deep white matter atlas of the human brain](https://zenodo.org/records/7308510) by Maëlig Chauvel, Bastien Herlin, Ivy Uszynski and Cyril Poupon, 2022, under CC BY 4.0. It was made from scans of 39 living people of the Human Connectome Project, and lies in the standard brain MNI 2009c. Her scan had been stretched to a standard brain of the same family, so the two can be laid over each other. How well they fit was tested, see below.
 
 Such paths are **computed, not seen**. The scanner measures how water moves at each point. Water moves more easily along fibres than across them, and a program follows these directions from point to point. It can take wrong turns, and it can miss fibres that exist. One strand on the page isn't one nerve fibre, and the number of strands says nothing about how strong a connection is.
 
