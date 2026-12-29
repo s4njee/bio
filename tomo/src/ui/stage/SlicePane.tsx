@@ -69,7 +69,7 @@ export function SlicePane() {
           ? `${spot.id ? nameOf(spot.id) : guess(spot.hu)}, ${String(spot.hu).replace('-', '−')} HU`
           : spot.id
             ? nameOf(spot.id)
-            : spot.hu < 62 && app.look().scan === 'brain'
+            : spot.hu < (app.subject().liquidBelow ?? 0)
               ? 'Liquid'
               : 'Something without a name here'),
     );

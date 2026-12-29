@@ -30,7 +30,7 @@ which.
 |---|---|---|---|
 | **Heme** | A protein viewer with PyMOL's command language, selections, structure analysis and figure export. Takes a student from "I have a PDB ID" to a figure for a lab report. | [heme-3mu.pages.dev](https://heme-3mu.pages.dev) | [`heme/`](heme) (submodule → [s4njee/heme](https://github.com/s4njee/heme)) |
 | **Mesoscale** | Twenty-nine places inside cells and four biochemical reactions, drawn at true scale and true crowding, most of them moving. | [mesoscale.mk7s.dev](https://mesoscale.mk7s.dev) | [`mesoscale/`](mesoscale) |
-| **Tomo** | A torso, a brain and a beating heart from real CT and MRI scans, to peel, pull apart and cut. | [scans.mk7s.dev](https://scans.mk7s.dev) | [`tomo/`](tomo) |
+| **Tomo** | A torso, a brain, a beating heart and one person’s nerve fibres from real CT and MRI scans, to peel, pull apart and cut. | [scans.mk7s.dev](https://scans.mk7s.dev) | [`tomo/`](tomo) |
 
 ### Heme
 
@@ -53,8 +53,9 @@ where a structure does not exist, the page says so.
 
 ### Tomo
 
-Three real scans to turn, peel layer by layer, pull apart and cut: a woman's torso from a CT, a
-donated brain from an MRI that took about a hundred hours, and a heart from an MRI film, beating.
+Four real scans to turn, peel layer by layer, pull apart and cut: a woman's torso from a CT, a
+donated brain from an MRI that took about a hundred hours, a heart from an MRI film, beating, and
+the nerve fibres measured in one living person, with the places where they cross.
 The shapes come from the scans and not from drawings, and a cut always shows the scan behind them.
 The brain can be turned to glass, which lights up its main nerve fibres. Those are an average of 39
 other people, fitted to the same shape. For learning, not for diagnosis.

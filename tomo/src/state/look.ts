@@ -1,8 +1,9 @@
 import { type Family, familyNamed, familyOf } from '../body/families.ts';
+import type { Answer } from '../body/spots.ts';
 import type { Way, WindowId } from '../body/scan.ts';
 import { subjectOf } from '../body/subjects.ts';
 
-export type ScanId = 'torso' | 'brain' | 'heart';
+export type ScanId = 'torso' | 'brain' | 'heart' | 'fibres';
 
 /** All that can be set, and all that a link keeps. */
 export interface Look {
@@ -17,6 +18,10 @@ export interface Look {
   readonly isAlone: boolean;
   /** Whether nerve fibres light up, in a brain of glass. */
   readonly hasFibres: boolean;
+  /** Whether each bundle has a colour of its own, where the colour could also tell the direction. */
+  readonly isByBundle: boolean;
+  /** Which answer the spots of one slice show, when one looks at them. */
+  readonly spots: Answer | null;
   /** The moment of the beat at which the heart stands still. Else it beats. */
   readonly still: number | null;
   readonly apart: number;
@@ -92,7 +97,10 @@ export function writeLink(look: Look): string {
   if (look.part) query.set('part', look.part);
   else if (look.family) query.set('part', look.family);
   if (look.isAlone && look.family) query.set('alone', 'on');
-  if (look.hasFibres) query.set('fibres', 'on');
+  if (look.hasFibres !== start.hasFibres && !look.spots)
+    query.set('fibres', look.hasFibres ? 'on' : 'off');
+  if (look.isByBundle) query.set('by', 'bundle');
+  if (look.spots) query.set('spots', look.spots);
   if (look.still !== null) query.set('still', String(look.still));
   if (look.apart) query.set('apart', String(Math.round(look.apart * 100)));
   if (look.cut) query.set('cut', `${look.cut}-${look.at[look.cut]}`);
@@ -107,12 +115,12 @@ const whole = (text: string | null | undefined, most: number) => {
   return text && Number.isFinite(n) ? Math.max(0, Math.min(most, Math.round(n))) : null;
 };
 
-const SCANS: readonly ScanId[] = ['torso', 'brain', 'heart'];
+const SCANS: readonly ScanId[] = ['torso', 'brain', 'heart', 'fibres'];
 
 /** Takes what can be used, and leaves the rest as it is at the start. */
 export function readLink(hash: string): Look {
   const query = new URLSearchParams(hash.split('?')[1] ?? '');
-  const { start, families, steps, windows } = subjectOf(
+  const { start, families, steps, windows, fibres, spotsAt } = subjectOf(
     SCANS.find((id) => id === query.get('scan')) ?? 'torso',
   );
   const wanted = query.get('part');
@@ -120,8 +128,11 @@ export function readLink(hash: string): Look {
   const other = wanted ? familyOf(wanted) : undefined;
   const family = named ?? (other && families.includes(other) ? other : undefined);
   const [way, at] = (query.get('cut') ?? '').split('-');
-  const hasFibres = start.scan === 'brain' && query.get('fibres') === 'on';
   const cut = way === 'top' || way === 'front' || way === 'side' ? way : null;
+  const answer = query.get('spots');
+  const spots = spotsAt && !cut && (answer === 'one' || answer === 'all') ? answer : null;
+  const asked = query.get('fibres');
+  const hasFibres = !!fibres && !spots && (asked === 'on' || (asked !== 'off' && start.hasFibres));
   const known = new Set(families.map(({ id }) => id));
   return {
     scan: start.scan,
@@ -131,8 +142,10 @@ export function readLink(hash: string): Look {
     part: family && !named ? wanted : null,
     isAlone: !!family && query.get('alone') === 'on',
     hasFibres,
+    isByBundle: !!fibres?.isOwn && query.get('by') === 'bundle',
+    spots,
     still: start.scan === 'heart' ? whole(query.get('still'), 19) : null,
-    apart: hasFibres ? 0 : (whole(query.get('apart'), 100) ?? 0) / 100,
+    apart: hasFibres || spots ? 0 : (whole(query.get('apart'), 100) ?? 0) / 100,
     cut,
     at: cut ? { ...start.at, [cut]: whole(at, 999) ?? start.at[cut] } : start.at,
     window: windows.find(({ value }) => value === query.get('light'))?.value ?? start.window,

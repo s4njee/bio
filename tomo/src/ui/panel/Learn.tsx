@@ -39,6 +39,9 @@ export function Learn() {
             <Match when={app.look().scan === 'heart'}>
               <HeartCredit />
             </Match>
+            <Match when={app.look().scan === 'fibres'}>
+              <PersonCredit />
+            </Match>
           </Switch>
           <p>
             This page is for learning. Don’t use it to judge a scan of your own. Ask your doctor.
@@ -106,6 +109,27 @@ const HeartCredit = () => (
     <p>
       Made here: the 3D pictures between the slices, the borders of the rooms, and the movement,
       which a computer followed from moment to moment.
+    </p>
+  </>
+);
+
+const PersonCredit = () => (
+  <>
+    <p>
+      One person of the dataset EDDEN on OpenNeuro, number ds004666, from the scan with points of
+      1.5 mm. Jose Pedro Manzano-Patron, Steen Moeller and others made it to test how noise can be
+      taken out of such pictures. They gave it away for any use, under the licence{' '}
+      <a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">
+        CC0
+      </a>
+      .
+    </p>
+    <p>
+      Made here: the shapes, the directions, the paths and the bundles. The directions come from two
+      methods, the diffusion tensor and constrained spherical deconvolution, computed with the free
+      program DIPY. The paths set out from each of 215,841 spots of white matter, and 197,450 of
+      them were kept. For the arch and the path along the temporal lobe the computer set out again,
+      more densely, and added 608,601 paths.
     </p>
   </>
 );

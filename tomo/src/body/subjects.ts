@@ -1,13 +1,21 @@
-import { BRAIN_SOURCES, HEART_SOURCES, type Source, SOURCES } from '../learn/sources.ts';
-import { BRAIN_TOUR, HEART_TOUR, TOUR, type TourStep } from '../learn/tour.ts';
+import {
+  BRAIN_SOURCES,
+  HEART_SOURCES,
+  PERSON_SOURCES,
+  type Source,
+  SOURCES,
+} from '../learn/sources.ts';
+import { BRAIN_TOUR, HEART_TOUR, PERSON_TOUR, TOUR, type TourStep } from '../learn/tour.ts';
 import type { Look, ScanId } from '../state/look.ts';
 import { BRAIN_FAMILIES, BRAIN_GROUPS, BRAIN_STEPS } from './brain.ts';
 import { FAMILIES, type Family, type Group, GROUPS, type Step, STEPS } from './families.ts';
 import { HEART_FAMILIES, HEART_GROUPS, HEART_STEPS } from './heart.ts';
+import { PERSON_FAMILIES, PERSON_GROUPS, PERSON_STEPS } from './person.ts';
 import {
   BRAIN_WINDOWS,
   brightnessOf,
   HEART_WINDOWS,
+  PERSON_WINDOWS,
   type Way,
   type Window,
   WINDOWS,
@@ -60,6 +68,12 @@ export interface Subject {
   readonly sources: readonly Source[];
   readonly setting: Setting;
   readonly brightnessOf: (kept: number) => number;
+  /** What has no name on a slice and is darker than this is liquid. */
+  readonly liquidBelow?: number;
+  /** The nerve fibres, if there are any: what one sees, and whether they are this person's own. */
+  readonly fibres?: { readonly text: string; readonly isOwn: boolean };
+  /** The slice from the front on which each spot shows its directions. */
+  readonly spotsAt?: number;
   /** From where it can be cut. */
   readonly ways: readonly { readonly value: Way; readonly label: string }[];
   /** What lies at the left and at the right of a slice. */
@@ -75,6 +89,8 @@ const START = {
   part: null,
   isAlone: false,
   hasFibres: false,
+  isByBundle: false,
+  spots: null,
   still: null,
   apart: 0,
   cut: null,
@@ -154,6 +170,8 @@ export const BRAIN: Subject = {
     isStaged: true,
   },
   brightnessOf: (kept) => kept,
+  liquidBelow: 62,
+  fibres: { text: 'The main bundles, in a brain turned to glass.', isOwn: false },
   ...CUTS,
   ends: { top: ['Below', 'Above'], ...SIDES },
 };
@@ -203,5 +221,41 @@ export const HEART: Subject = {
   ends: { top: ['Tip', 'Base'], front: ['Below', 'Above'], side: ['Right', 'Left'] },
 };
 
-export const SUBJECTS: readonly Subject[] = [TORSO, BRAIN, HEART];
+export const PERSON: Subject = {
+  id: 'fibres',
+  name: 'Fibres',
+  line: 'One living brain, and the nerve fibres measured in it',
+  folder: 'fibres/',
+  kind: 'mri',
+  what: 'brain',
+  whose: 'A person’s',
+  families: PERSON_FAMILIES,
+  groups: PERSON_GROUPS,
+  steps: PERSON_STEPS,
+  windows: PERSON_WINDOWS,
+  start: {
+    ...START,
+    scan: 'fibres',
+    hasFibres: true,
+    at: { top: 92, front: 88, side: 98 },
+    window: 'all',
+  },
+  tour: PERSON_TOUR,
+  sources: PERSON_SOURCES,
+  setting: { ...BRAIN.setting, turn: 0.75, tip: 0.3, moreHigh: 4, moreWide: 5.4 },
+  // White matter was kept at 160.
+  brightnessOf: (kept) => kept / 1.6,
+  liquidBelow: 45,
+  fibres: { text: 'Measured in this one person. The colour is the direction.', isOwn: true },
+  spotsAt: 88,
+  ways: CUTS.ways,
+  edges: {
+    top: ['Their right', 'Their left'],
+    front: ['Their right', 'Their left'],
+    side: ['Front', 'Back'],
+  },
+  ends: { top: ['Below', 'Above'], front: ['Back', 'Front'], side: ['Right', 'Left'] },
+};
+
+export const SUBJECTS: readonly Subject[] = [TORSO, BRAIN, HEART, PERSON];
 export const subjectOf = (id: ScanId): Subject => SUBJECTS.find((one) => one.id === id) ?? TORSO;

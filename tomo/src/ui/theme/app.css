@@ -741,10 +741,16 @@ select {
   inset: 0;
 }
 
-.fibre-button {
+.stage-buttons {
   position: absolute;
   top: var(--space-12);
   left: var(--space-12);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.fibre-button {
   display: inline-flex;
   align-items: center;
   gap: var(--space-8);

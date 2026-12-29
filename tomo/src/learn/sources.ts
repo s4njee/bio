@@ -131,6 +131,39 @@ export const BRAIN_SOURCES: readonly Source[] = [
   ).map(([what, name, page]) => ({ what, from: `Wikipedia, ${name}`, url: `${WIKI}/${page}` })),
 ];
 
+export const PERSON_SOURCES: readonly Source[] = [
+  {
+    what: 'The scan',
+    from: 'EDDEN, OpenNeuro dataset ds004666',
+    url: 'https://openneuro.org/datasets/ds004666',
+  },
+  {
+    what: 'What it was made for',
+    from: 'Manzano-Patron and others, Denoising diffusion MRI, Imaging Neuroscience, 2024',
+    url: 'https://doi.org/10.1162/imag_a_00060',
+  },
+  {
+    what: 'The program that found directions and paths',
+    from: 'DIPY',
+    url: 'https://dipy.org/',
+  },
+  ...(
+    [
+      [
+        'How water shows the fibres',
+        'Diffusion MRI',
+        'Diffusion-weighted_magnetic_resonance_imaging',
+      ],
+      ['How paths are found', 'Tractography', 'Tractography'],
+      ['The bridge fibres', 'Corpus callosum', 'Corpus_callosum'],
+      ['The movement path', 'Corticospinal tract', 'Corticospinal_tract'],
+      ['The arch', 'Fornix', 'Fornix_(neuroanatomy)'],
+      ['The hook', 'Uncinate fasciculus', 'Uncinate_fasciculus'],
+      ['The small bridge', 'Anterior commissure', 'Anterior_commissure'],
+    ] as const
+  ).map(([what, name, page]) => ({ what, from: `Wikipedia, ${name}`, url: `${WIKI}/${page}` })),
+];
+
 export const HEART_SOURCES: readonly Source[] = [
   {
     what: 'The scan',

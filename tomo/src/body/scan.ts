@@ -2,7 +2,8 @@ import type { Slices } from './load.ts';
 import { unzipped } from './load.ts';
 
 export type Way = 'top' | 'front' | 'side';
-export type WindowId = 'soft' | 'lung' | 'bone' | 'all' | 'matter' | 'fibres' | 'film' | 'blood';
+export type WindowId =
+  'soft' | 'lung' | 'bone' | 'all' | 'matter' | 'fibres' | 'film' | 'blood' | 'ways';
 
 /** Which brightness is black and which is white, as radiologists set it. */
 export interface Window {
@@ -11,6 +12,8 @@ export interface Window {
   readonly low: number;
   readonly high: number;
   readonly text: string;
+  /** Shows colours that were measured, not shades of grey. */
+  readonly isColour?: true;
 }
 
 export const WINDOWS: readonly Window[] = [
@@ -62,6 +65,32 @@ export const BRAIN_WINDOWS: readonly Window[] = [
   },
 ];
 
+/** For the person whose fibres were measured. The usual white matter is 100 again, but the brightest. */
+export const PERSON_WINDOWS: readonly Window[] = [
+  {
+    value: 'all',
+    label: 'Everything',
+    low: 4,
+    high: 118,
+    text: 'From the liquid, which is nearly black, to the white matter, which is the brightest.',
+  },
+  {
+    value: 'matter',
+    label: 'Grey and white',
+    low: 52,
+    high: 104,
+    text: 'The outer layer stands out darkly from the white matter. In this kind of MRI the names fit what one sees.',
+  },
+  {
+    value: 'ways',
+    label: 'Directions',
+    low: 0,
+    high: 255,
+    isColour: true,
+    text: 'The way in which water moves most easily: red to the left and right, green to the front and back, blue up and down. The brighter, the more orderly.',
+  },
+];
+
 /** For the film of the heart. */
 export const HEART_WINDOWS: readonly Window[] = [
   {
@@ -97,6 +126,8 @@ export interface Scan {
   readonly size: readonly [number, number, number];
   readonly low: readonly [number, number, number];
   readonly grey: Uint8Array;
+  /** Red, green and blue for each point, if directions were measured. */
+  readonly colours: Uint8Array | null;
   /** What a kept shade means, in the unit of this scan. */
   readonly brightnessOf: (kept: number) => number;
   readonly owner: Uint8Array;
@@ -107,19 +138,34 @@ export async function loadScan(
   kind: string,
   slices: Slices,
   brightness: Scan['brightnessOf'],
+  hasColours = false,
 ): Promise<Scan> {
-  const [w, h, d] = slices.size;
-  const { across, down, sheets } = slices;
-  const grey = new Uint8Array(w * h * d);
   const owner = fetch(`${root}owner.bin`).then((response) => {
     if (!response.ok) throw new Error('The slices didn’t load.');
     return unzipped(response);
   });
+  const grey = await readSheets(`${root}${kind}`, slices, 1);
+  const colours = hasColours ? await readSheets(`${root}ways`, slices, 3) : null;
+  return {
+    size: slices.size,
+    low: slices.low,
+    grey,
+    colours,
+    brightnessOf: brightness,
+    owner: new Uint8Array(await owner),
+  };
+}
+
+/** All slices of one kind, with one number for each point or with three. */
+async function readSheets(name: string, slices: Slices, numbers: 1 | 3): Promise<Uint8Array> {
+  const [w, h, d] = slices.size;
+  const { across, down, sheets } = slices;
+  const out = new Uint8Array(numbers * w * h * d);
   const canvas = new OffscreenCanvas(across * w, down * h);
   const context = canvas.getContext('2d', { willReadFrequently: true })!;
   // One after the other: all at once would need half a gigabyte for a moment.
   for (let sheet = 0; sheet < sheets; sheet++) {
-    const response = await fetch(`${root}${kind}-${sheet}.webp`);
+    const response = await fetch(`${name}-${sheet}.webp`);
     if (!response.ok) throw new Error('The slices didn’t load.');
     const image = await createImageBitmap(await response.blob(), {
       colorSpaceConversion: 'none',
@@ -134,17 +180,13 @@ export async function loadScan(
         // On the sheets her front is at the top and her right is at the left.
         const row = across * w * (top + h - 1 - y) + left;
         const to = w * (y + h * (first + i));
-        for (let x = 0; x < w; x++) grey[to + x] = data[4 * (row + w - 1 - x)]!;
+        for (let x = 0; x < w; x++)
+          for (let k = 0; k < numbers; k++)
+            out[numbers * (to + x) + k] = data[4 * (row + w - 1 - x) + k]!;
       }
     }
   }
-  return {
-    size: slices.size,
-    low: slices.low,
-    grey,
-    brightnessOf: brightness,
-    owner: new Uint8Array(await owner),
-  };
+  return out;
 }
 
 /** How wide and high a slice is, and how many there are. */
@@ -174,6 +216,7 @@ export function drawSlice(
 ): ImageData {
   const [wide, high] = shapeOf(scan.size, way);
   const { low, high: top } = window;
+  const colours = window.isColour ? scan.colours : null;
   const steps = Uint8Array.from({ length: 256 }, (_, kept) =>
     Math.max(0, Math.min(255, (255 * (scan.brightnessOf(kept) - low)) / (top - low))),
   );
@@ -191,9 +234,10 @@ export function drawSlice(
       const tint = tints?.[who];
       const much = marked.has(who) ? 0.55 : tint ? 0.32 : 0;
       const color = tint ?? MARK;
-      data[i] = grey + (color[0] - grey) * much;
-      data[i + 1] = grey + (color[1] - grey) * much;
-      data[i + 2] = grey + (color[2] - grey) * much;
+      for (let k = 0; k < 3; k++) {
+        const own = colours ? colours[3 * p + k]! : grey;
+        data[i + k] = own + (color[k]! - own) * much;
+      }
       data[i + 3] = 255;
     }
   }

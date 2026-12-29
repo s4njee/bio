@@ -19,6 +19,9 @@ export function Intro() {
           <Match when={app.look().scan === 'heart'}>
             <HeartIntro />
           </Match>
+          <Match when={app.look().scan === 'fibres'}>
+            <PersonIntro />
+          </Match>
         </Switch>
         <div class="button-row">
           <Button primary onClick={() => app.startTour()}>
@@ -27,7 +30,7 @@ export function Intro() {
         </div>
       </section>
       <section>
-        <h3>Three scans</h3>
+        <h3>Four scans</h3>
         <div class="ideas">
           <For each={SUBJECTS}>
             {(one) => (
@@ -76,6 +79,9 @@ export function Intro() {
           <Match when={app.look().scan === 'heart'}>
             <HeartMissing />
           </Match>
+          <Match when={app.look().scan === 'fibres'}>
+            <PersonMissing />
+          </Match>
         </Switch>
       </section>
     </div>
@@ -113,6 +119,20 @@ const HeartIntro = () => (
     </p>
     <p>
       <Text text="Every movement was measured. The scanner took 20 moments of the beat, [[cine|put together]] from several heartbeats. The shapes were worked out from slices 10 mm thick, so they are smoother and simpler than the real heart." />
+    </p>
+  </>
+);
+
+const PersonIntro = () => (
+  <>
+    <h2>One person’s nerve fibres</h2>
+    <p>
+      <Text text="An [[mri|MRI]] scanner measured how [[diffusion|water moves]] in the brain of a living person. It slips along nerve fibres more easily than across them. From that a computer [[tractography|worked out]] the paths you see here." />
+    </p>
+    <p>
+      The other brain on this page shows an average of 39 people. This one shows a single person,
+      with their own folds and their own fibres. The colour tells the direction: red runs left and
+      right, green front and back, blue up and down.
     </p>
   </>
 );
@@ -197,5 +217,39 @@ const HeartMissing = () => (
       they wind around the heart, as real ones do.
     </li>
     <li>The lungs and ribs around it. You find those on the slices.</li>
+  </ul>
+);
+
+const PersonMissing = () => (
+  <ul class="plain-list">
+    <li>
+      Real fibres. They are about a thousandth of a millimetre thick, and a spot of this scan is 1.5
+      mm wide. What you see are paths that fit the measurement. Some of them don’t exist, and some
+      that do exist are missing.
+    </li>
+    <li>
+      How strong a connection is. Many threads in one place only mean that the computer found it
+      easy to get through there.
+    </li>
+    <li>
+      Which way the signals run. The scan can’t tell. The small lights only show the course of a
+      path, half of them each way.
+    </li>
+    <li>
+      Exact borders between the bundles. They were sorted by simple rules, such as “joins the stem
+      with the top of the brain”, and not by an expert.
+    </li>
+    <li>
+      The names of the folds. Nobody marked them in this brain. The white matter here also holds the
+      deep grey parts.
+    </li>
+    <li>
+      Who it is. The files used here say neither age nor sex. The face and the skull had been taken
+      away before the scan was made public.
+    </li>
+    <li>
+      What is usual. This is one person. What looks special here may be so in many people, or only
+      an error of the measurement.
+    </li>
   </ul>
 );

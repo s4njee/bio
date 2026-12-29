@@ -37,9 +37,11 @@ import { familyOf } from '../body/families.ts';
 import type { Way } from '../body/scan.ts';
 import { type Setting, TORSO } from '../body/subjects.ts';
 import type { Bundle } from '../body/fibres.ts';
+import type { Answer, Spots } from '../body/spots.ts';
 import { bend, mixAt, type Mover } from './beat.ts';
 import { Fibres } from './fibres.ts';
 import { GRAIN, GRAIN_NORMAL, GRAIN_VERTEX, type Grain } from './grain.ts';
+import { SpotField } from './spots.ts';
 import { Lens } from './stage.ts';
 
 /** Milliseconds for something to go, or to come back. */
@@ -56,6 +58,9 @@ export interface Shown {
   readonly apart: number;
   /** Only a shine at the edges is left of what is seen through. */
   readonly isGlass: boolean;
+  /** Whether the colour of a fibre tells its direction. */
+  readonly isByWay: boolean;
+  readonly spots: Answer | null;
 }
 
 export interface Cutting {
@@ -110,6 +115,7 @@ export class BodyEngine {
   private readonly table: Mesh<BufferGeometry, MeshStandardMaterial>;
   private lens: Lens | null = null;
   private fibres: Fibres | null = null;
+  private field: SpotField | null = null;
   private isRunning = true;
   /** How far the brain has turned to glass, and how far it should. */
   private readonly glass = { value: 0 };
@@ -234,6 +240,8 @@ export class BodyEngine {
     this.rhythm = null;
     this.fibres?.dispose();
     this.fibres = null;
+    this.field?.dispose();
+    this.field = null;
     this.hovered = null;
     this.slice.visible = false;
     this.schedule();
@@ -349,6 +357,13 @@ export class BodyEngine {
   }
   private colorOf: (id: string) => string = () => '#fff';
 
+  setSpots(spots: Spots): void {
+    this.field?.dispose();
+    this.field = new SpotField(spots, this.setting.unit);
+    this.scene.add(this.field.mesh);
+    this.schedule();
+  }
+
   run(on: boolean): void {
     this.isRunning = on;
     this.schedule();
@@ -399,7 +414,7 @@ export class BodyEngine {
     }
   }
 
-  show({ much, marked, apart, isGlass }: Shown, instantly = false): void {
+  show({ much, marked, apart, isGlass, isByWay, spots }: Shown, instantly = false): void {
     this.picked = null;
     let count = 0;
     const sum = new Vector3();
@@ -410,7 +425,11 @@ export class BodyEngine {
     }
     if (count) this.picked = sum.divideScalar(count);
     this.picked ??= this.fibres?.middleOf(marked)?.middle ?? null;
+    this.fibres?.color(isByWay);
     this.fibres?.show(much, marked, instantly);
+    this.field?.show(spots, instantly);
+    // The slice steps back behind the spots that stand on it.
+    this.slice.material.color.setScalar(spots ? 0.09 : 1);
     this.wantedGlass = isGlass ? 1 : 0;
     if (instantly) this.glass.value = this.wantedGlass;
     for (const piece of this.pieces) {
@@ -452,6 +471,8 @@ export class BodyEngine {
         this.plane.setFromNormalAndCoplanarPoint(new Vector3(...tilt.normal), new Vector3(a, b, c));
       }
       this.isTilted = !!tilt;
+      // A hair’s breadth in front, or the edges of the parts would flicker through it.
+      this.slice.position.copy(this.plane.normal).multiplyScalar(-0.2 * MM);
       const corners = tilt
         ? tilt.corners.map((v) => v * MM)
         : way === 'top'
@@ -517,6 +538,22 @@ export class BodyEngine {
         : null;
     if (way === 'top') this.look(0.3, 0.8, instantly);
     else this.look(way === 'front' ? 0.3 : 1.15, 0.08, instantly);
+  }
+
+  /** Close to the spots, from nearly straight ahead. */
+  faceSpots(instantly = false): void {
+    if (!this.field) return;
+    const { middle, wide, high } = this.field.box;
+    const { clientWidth, clientHeight } = this.host;
+    const half = Math.tan((this.camera.fov * Math.PI) / 360);
+    const aspect = Math.max(0.2, clientWidth / Math.max(1, clientHeight));
+    // The two bars take away from the height.
+    const free = Math.max(0.5, 1 - (2 * BAR) / Math.max(1, clientHeight));
+    const far = Math.max(high / free, wide / aspect) / 2 / half / 0.92;
+    const eye = new Vector3(0.12, 0.1, 1).normalize().multiplyScalar(far).add(middle);
+    this.frameBox = null;
+    this.fly(eye, middle, instantly);
+    this.isFitted = false;
   }
 
   /** What to fit into the picture, if it isn’t all of her. */
@@ -666,6 +703,7 @@ export class BodyEngine {
       const isRunning = this.isRunning && !still;
       if (this.fibres.move(step, passed, isRunning) || isRunning) isMoving = true;
     }
+    if (this.field?.move(step)) isMoving = true;
     if (this.apart !== this.wantedApart) {
       this.apart = still
         ? this.wantedApart
@@ -828,6 +866,10 @@ export class BodyEngine {
       new Vector2(((x - box.left) / box.width) * 2 - 1, 1 - ((y - box.top) / box.height) * 2),
       this.camera,
     );
+    if (this.field?.isShown) {
+      const spot = this.field.at(this.ray.ray);
+      if (spot !== null) return `spot-${spot}`;
+    }
     this.ray.firstHitOnly = !this.isCut;
     // Whoever is seen through can’t be clicked, but what lies behind can.
     const meshes = this.pieces.filter(({ now }) => now > 0.5).map(({ mesh }) => mesh);
@@ -964,7 +1006,7 @@ function asGlass(
       )
       .replace(
         '#include <opaque_fragment>',
-        `float rimmed = pow(1.0 - abs(dot(normal, normalize(vViewPosition))), 2.6);
+        `float rimmed = pow(max(0.0, 1.0 - abs(dot(normal, normalize(vViewPosition)))), 2.6);
         float clear = glass * (1.0 - solid);
         diffuseColor.a *= mix(1.0, (0.012 + 0.34 * rimmed) * thick, clear);
         outgoingLight = mix(outgoingLight, mix(diffuseColor.rgb, tint, 0.72) * (0.25 + rimmed), clear);

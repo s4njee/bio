@@ -4,13 +4,16 @@ import { Color, Vector3 } from 'three';
 import type { Body } from '../../body/load';
 import type { Slicer } from '../../body/film';
 import type { Way } from '../../body/scan';
+import { tellOf } from '../../body/spots';
 import { subjectOf } from '../../body/subjects';
 import { BodyEngine, type Cutting } from '../../engine';
 import { useApp } from '../../state/app';
 import { isMarked, type Look, muchOf } from '../../state/look';
 import { Button, IconButton } from '../primitives/Button';
 import { BeatBar } from './BeatBar';
+import { SpotBar } from './SpotBar';
 import { ownersOf, tintsOf } from './paint';
+import { WayLegend } from './WayLegend';
 
 /** Where each part goes when she is pulled apart. */
 export function waysApart(
@@ -145,13 +148,12 @@ export function Viewport() {
   };
 
   const show = (instantly = false) => {
-    const { body, scan } = app.parts();
+    const { body, scan, bundles } = app.parts();
     if (!engine || !body) return;
     const look = app.now();
+    const { fibres, spotsAt } = subjectOf(look.scan);
     const marked = new Set(
-      [...body.parts, ...(untrack(app.fibres) ?? [])]
-        .map(({ id }) => id)
-        .filter((id) => isMarked(look, id)),
+      [...body.parts, ...(bundles ?? [])].map(({ id }) => id).filter((id) => isMarked(look, id)),
     );
     engine.show(
       // A part that is alone needs no light of its own.
@@ -160,21 +162,25 @@ export function Viewport() {
         marked: look.isAlone && !look.hasFibres ? new Set() : marked,
         apart: look.apart,
         isGlass: app.hasGlass(),
+        isByWay: !!fibres?.isOwn && !look.isByBundle,
+        spots: look.spots,
       },
       instantly,
     );
     engine.setBeat(look.still, untrack(app.isSlow) ? 0.5 : 1, instantly);
-    const { cut } = look;
-    if (cut && scan) paint(look, scan, cut);
+    // The spots stand on a slice of their own.
+    const cut = look.spots ? 'front' : look.cut;
+    const at = look.spots ? { ...look.at, front: spotsAt! } : look.at;
+    if (cut && scan) paint(look.spots ? { ...look, at, isTinted: false } : look, scan, cut);
     engine.setCut(
-      cut && { ...cutAt(body, cut, look.at[cut]), picture: scan && picture ? picture : null },
+      cut && { ...cutAt(body, cut, at[cut]), picture: scan && picture ? picture : null },
     );
     engine.partAt = (u, v) => {
       if (!scan || !cut) return null;
       const [wide, high] = scan.shape(cut);
       const x = Math.min(wide - 1, Math.floor(u * wide));
       const y = Math.min(high - 1, Math.floor((1 - v) * high));
-      const spot = scan.spot(cut, look.at[cut], app.momentNow(), x, y);
+      const spot = scan.spot(cut, at[cut], app.momentNow(), x, y);
       return spot && { id: spot.who ? body.order[spot.who - 1]! : null };
     };
   };
@@ -185,15 +191,22 @@ export function Viewport() {
         onHover(id, x, y) {
           note.hidden = !id;
           if (!id) return;
-          note.textContent = nameOf(id);
+          const spot = /^spot-(\d+)$/.exec(id);
+          note.textContent = spot
+            ? tellOf(app.parts().field!.list[Number(spot[1])]!, app.now().spots ?? 'all')
+            : nameOf(id);
           const box = host.getBoundingClientRect();
           const isLeft = x - box.left > box.width - 220;
           note.style.left = `${x - box.left + (isLeft ? -12 : 14)}px`;
           note.style.top = `${y - box.top + 14}px`;
           note.style.transform = isLeft ? 'translateX(-100%)' : '';
         },
-        onClick: (id) => app.choose(id, { keepsPanel: !id }),
-        onDoubleClick: (id) => id && app.choose(id, { isNear: true }),
+        onClick: (id) => {
+          if (!id?.startsWith('spot-')) app.choose(id, { keepsPanel: !id });
+        },
+        onDoubleClick: (id) => {
+          if (id && !id.startsWith('spot-')) app.choose(id, { isNear: true });
+        },
         onTurned: () => setTurned(true),
         onMoment(moment) {
           app.setMoment(moment);
@@ -227,13 +240,15 @@ export function Viewport() {
     const { setting } = subjectOf(app.now().scan);
     const away = waysApart(body, setting.unit);
     engine.setBody(body, setting, (id) => ({ color: colorOf(id), away: away(id) }));
-    const fibres = untrack(app.fibres);
-    if (fibres && setting.isStaged) engine.setFibres(fibres);
+    const { bundles, field } = app.parts();
+    if (bundles && setting.isStaged) engine.setFibres(bundles);
+    if (field && subjectOf(app.now().scan).spotsAt) engine.setSpots(field);
     picture = null;
     show(true);
     const look = app.now();
     if (look.cut) engine.face(look.cut);
     else engine.fit(true);
+    if (look.spots) engine.faceSpots(true);
     if (look.family && !look.cut) app.approach();
     setTurned(false);
   };
@@ -250,9 +265,15 @@ export function Viewport() {
   createEffect(app.body, () => fill(), { defer: true });
   createEffect(app.scan, () => show(), { defer: true });
 
+  const hasLegend = () => {
+    const { hasFibres, spots, cut, window } = app.look();
+    return !!app.subject().fibres?.isOwn && (hasFibres || !!spots || (!!cut && window === 'ways'));
+  };
+
   const goBack = () => {
-    const { cut } = app.now();
-    if (cut) engine?.face(cut);
+    const { cut, spots } = app.now();
+    if (spots) engine?.faceSpots();
+    else if (cut) engine?.face(cut);
     else engine?.fit();
     setTurned(false);
   };
@@ -288,23 +309,36 @@ export function Viewport() {
           </div>
         )}
       </Show>
-      <Show when={app.body() && app.look().scan === 'brain'}>
-        <button
-          type="button"
-          class="button fibre-button"
-          aria-pressed={app.look().hasFibres ? 'true' : 'false'}
-          onClick={() => {
-            if (app.fibreTrouble()) return app.loadBundles();
-            app.showFibres(!app.look().hasFibres);
-          }}
-        >
-          <span class="fibre-dot" />
-          {app.fibreTrouble()
-            ? 'The fibres didn’t load. Try again'
-            : app.look().hasFibres && !app.fibres()
-              ? 'Loading the fibres'
-              : 'Nerve fibres'}
-        </button>
+      <Show when={app.body() && app.subject().fibres && !app.look().spots}>
+        <div class="stage-buttons">
+          <button
+            type="button"
+            class="button fibre-button"
+            aria-pressed={app.look().hasFibres ? 'true' : 'false'}
+            onClick={() => {
+              if (app.fibreTrouble()) return app.loadBundles();
+              app.showFibres(!app.look().hasFibres);
+            }}
+          >
+            <span class="fibre-dot" />
+            {app.fibreTrouble()
+              ? 'The fibres didn’t load. Try again'
+              : app.look().hasFibres && !app.fibres()
+                ? 'Loading the fibres'
+                : 'Nerve fibres'}
+          </button>
+          <Show when={app.subject().spotsAt}>
+            <button type="button" class="button" onClick={() => app.showSpots('one')}>
+              Where fibres cross
+            </button>
+          </Show>
+        </div>
+      </Show>
+      <Show when={app.look().spots}>
+        <SpotBar />
+      </Show>
+      <Show when={hasLegend()}>
+        <WayLegend />
       </Show>
       <Show when={app.body()?.beat}>
         <BeatBar />

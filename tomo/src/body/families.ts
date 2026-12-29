@@ -1,5 +1,6 @@
 import { BRAIN_FAMILIES, BRAIN_PARTS } from './brain.ts';
 import { HEART_FAMILIES } from './heart.ts';
+import { PERSON_FAMILIES } from './person.ts';
 
 /** What there is in her, in families: all ribs are one, and so is each stretch of the spine. */
 
@@ -615,7 +616,12 @@ export const FAMILIES: readonly Family[] = [
 ];
 
 /** No two scans have a part or a family with the same name. */
-const ALL: readonly Family[] = [...FAMILIES, ...BRAIN_FAMILIES, ...HEART_FAMILIES];
+const ALL: readonly Family[] = [
+  ...FAMILIES,
+  ...BRAIN_FAMILIES,
+  ...HEART_FAMILIES,
+  ...PERSON_FAMILIES,
+];
 const known = new Map<string, Family | undefined>();
 export function familyOf(id: string): Family | undefined {
   if (!known.has(id))
@@ -688,7 +694,8 @@ export function nameOf(id: string): string {
   const [, what = id, side] = /^(.*)_(left|right)$/.exec(id) ?? [];
   const name = NAMES[what] ?? BRAIN_PARTS[what]?.[0];
   if (name && side) return `${name}, ${side}`;
-  return familyOf(id)?.name ?? id;
+  const family = familyOf(id)?.name ?? id;
+  return side && /^(person|measured)_/.test(id) ? `${family}, ${side}` : family;
 }
 
 /** What one single part is known for, where it isn’t the same as for its family. */

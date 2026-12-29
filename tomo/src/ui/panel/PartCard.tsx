@@ -92,9 +92,9 @@ export function PartCard() {
         <div>
           <dt>Brightness</dt>
           <dd class="number">
-            {app.look().scan === 'brain'
-              ? `${brightness()}, where white matter is 100`
-              : `${String(brightness()).replace('-', '−')} HU on average`}
+            {app.look().scan === 'torso'
+              ? `${String(brightness()).replace('-', '−')} HU on average`
+              : `${brightness()}, where white matter is 100`}
           </dd>
         </div>
       </dl>
@@ -103,9 +103,11 @@ export function PartCard() {
       </Show>
     </section>
   );
+  const isOwn = () => !!app.subject().fibres?.isOwn;
+  const sum = (what: 'strands' | 'all') => threads().reduce((all, one) => all + one[what], 0);
   const Threads = () => (
     <section>
-      <h3>From 39 other brains</h3>
+      <h3>{isOwn() ? 'Measured in this person' : 'From 39 other brains'}</h3>
       <Show when={threads().length} fallback={<p>Loading the fibres</p>}>
         <dl class="facts">
           <div>
@@ -123,15 +125,20 @@ export function PartCard() {
           <div>
             <dt>Threads drawn</dt>
             <dd class="number">
-              {threads()
-                .reduce((sum, { strands }) => sum + strands, 0)
-                .toLocaleString('en')}
+              {sum('strands').toLocaleString('en')}
+              {isOwn() ? `, of ${sum('all').toLocaleString('en')} that were computed` : ''}
             </dd>
           </div>
         </dl>
       </Show>
       <p class="faint">
-        <Text text="These come from an average, not from this brain. A [[tractography|computed]] thread stands for a great many real fibres." />
+        <Text
+          text={
+            isOwn()
+              ? 'A thread is a path that a computer [[tractography|worked out]], not a fibre that anyone saw. More threads don’t mean a stronger bundle.'
+              : 'These come from an average, not from this brain. A [[tractography|computed]] thread stands for a great many real fibres.'
+          }
+        />
       </p>
     </section>
   );

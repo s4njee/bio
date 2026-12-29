@@ -1,21 +1,22 @@
 # Tomo
 
-Three real scans to turn, peel, pull apart and cut: a torso from a CT, a brain from an MRI, and a beating heart from an MRI film. For learning, not for diagnosis.
+Four real scans to turn, peel, pull apart and cut: a torso from a CT, a brain from an MRI, a beating heart from an MRI film, and the nerve fibres measured in one living person. For learning, not for diagnosis.
 
-All three are live at https://scans.mk7s.dev.
+All four are live at https://scans.mk7s.dev.
 
 ![The brain whole, without its outer layer, and with only the deep parts left](docs/pictures/brain-peeled.webp)
 
-**Contents:** [What you can do](#what-you-can-do) · [Run it](#run-it) · [The brain](#the-brain) · [The nerve fibres](#the-nerve-fibres) · [How the brain is drawn](#how-the-brain-is-drawn) · [How sure each thing is](#how-sure-each-thing-is) · [Rebuild the brain](#rebuild-the-brain) · [The torso](#the-torso) · [The heart](#the-heart) · [Where things are](#where-things-are) · [Licences](#licences)
+**Contents:** [What you can do](#what-you-can-do) · [Run it](#run-it) · [The brain](#the-brain) · [The nerve fibres](#the-nerve-fibres) · [How the brain is drawn](#how-the-brain-is-drawn) · [How sure each thing is](#how-sure-each-thing-is) · [Rebuild the brain](#rebuild-the-brain) · [The torso](#the-torso) · [The heart](#the-heart) · [One person’s fibres](#one-persons-fibres) · [Where things are](#where-things-are) · [Licences](#licences)
 
 ## What you can do
 
-- **Torso | Brain | Heart** switches between the scans. Links have `scan=brain` or `scan=heart`.
-- **Peel** takes off layer after layer: eight in the torso, seven in the brain, four in the heart, where the muscle first turns to glass.
+- **Torso | Brain | Heart | Fibres** switches between the scans. Links have `scan=brain`, `scan=heart` or `scan=fibres`.
+- **Peel** takes off layer after layer: eight in the torso, seven in the brain, three in the brain with measured fibres, four in the heart, where the muscle first turns to glass.
 - **Pull apart** moves the parts away from each other.
 - **Cut** shows the scan itself, across, from the front or from the side, in shades that suit different parts. The slices of the CT can be added up to a plain X-ray picture.
 - **Click** any part, in 3D or on a slice, to see what it is, how large it is and how bright.
-- **Nerve fibres** turns the brain to glass and lights up its main bundles.
+- **Nerve fibres** turns the brain to glass and lights up its main bundles. In _Fibres_ the colour is the direction, or the bundle.
+- **Where fibres cross** shows, spot by spot, what was measured, with a simple answer and a finer one.
 - **The heart beats**, at half or real speed. It can be stopped with Space and gone through by hand.
 - A tour for each scan, a word list and the sources are under _Learn_.
 
@@ -168,9 +169,7 @@ The quarter that misses the white matter is no surprise. Strands end in the cort
 
 The 38 bundles are shown as 14 kinds, each with a colour and a plain name. The colours were chosen to tell them apart and mean nothing. In particular they aren't the usual colours for directions.
 
-### Fibres measured in one person
-
-The atlas is an average. A second set, from the diffusion scan of a single person ([OpenNeuro ds004666](https://openneuro.org/datasets/ds004666), CC0), has been computed separately, together with places where several fibres cross. **It isn't in Tomo yet**, and nothing on the page uses it.
+The fibres measured in a single person have [a place of their own](#one-persons-fibres).
 
 ## How the brain is drawn
 
@@ -263,14 +262,52 @@ Person SCD0004501 of the [Sunnybrook Cardiac Data](https://www.cardiacatlas.org/
     python -I scripts/heart.py build sources/heart/SCD_IMAGES_05.zip <working folder> public/heart   # 40 seconds
     node scripts/pack.ts <working folder> public/heart
 
+## One person's fibres
+
+![Left: one direction for each spot. Right: every direction that can be told apart](docs/pictures/crossings.webp)
+
+One living person of [EDDEN, OpenNeuro ds004666](https://openneuro.org/datasets/ds004666), given out under CC0 by Jose Pedro Manzano-Patron, Steen Moeller and others. Age and sex weren't looked up, so the page says "they". Unlike the bundles of the donated brain, these fibres and these folds belong to the same person.
+
+The scanner measured how easily water moves, in 90 directions at each of three strengths, five times over, in spots of 1.5 mm. From that:
+
+1. **One direction for each spot** (`fit_dti.py`, the diffusion tensor). This gives the colours on the slices and the simple shapes: red to the left and right, green to the front and back, blue up and down.
+2. **All directions that can be told apart** (`fit_csd.py`, constrained spherical deconvolution). In the 512 spots shown, 283 hold one direction, 173 two, 42 three and 9 four, if a direction counts from a third of the strongest. Over the whole white matter a second session counted in 24 ways: between 41 % and 85 % of spots hold more than one direction, depending on the threshold and on how close to the edge one counts. In all 24, water moves in a less orderly way where three directions meet than where there is one.
+3. **Paths** (`track.py`). From each of 215,841 spots of white matter a path steps along the directions, half a millimetre at a time; 197,450 were kept. For two thin bundles, 608,601 more were added (`track_more.py`).
+4. **Bundles** (`bundles.py`), sorted by simple rules: where a path begins, ends and passes through. 8,978 paths are drawn, cut off where they leave the brain.
+
+### How sure the bundles are
+
+- The great bridge, the movement path, both long ways, the hook and the belt have the shape they should have, judged by eye.
+- **The arch (fornix)** came out wrong at first: of 1,813 paths sorted into it by where they pass, one followed the arch. Now a path counts if it runs along the liquid close to the middle (`find_fornix.py`). That gives 1,365 of about 806,000, on both sides. Only 118 of them go from end to end, so all are cut to the stretch along the liquid (`trim_fornix.py`). The number depends on the rule: a stricter one found 12, all on the left.
+- **The path for seeing and the one along the temporal lobe** overlap and look wider than they should.
+- **The small bridge** is surest where it crosses the middle. Loose threads around it are probably other fibres.
+- The movement path lacks the fibres for the face and many for the hand.
+- The number of paths says nothing about how strong a bundle is.
+
+No expert has looked at any of this.
+
+### Shapes and face
+
+The publishers had already cut the skull and the face out of the pictures. `person.py` keeps only what lies inside the brain, and everything else on the slices is black. Any new version must keep it so. The shapes come from the brightness of the T1 picture and the map used for the donated brain: 643 ml of outer layer, 551 ml of white matter with the deep grey parts, 159 ml of cerebellum.
+
+### Rebuild it
+
+The steps in `scripts/tracking` need Python with dipy and nibabel, and 2 GB of raw scan. They were written in an earlier working folder, so they weren't run again from here. The later steps were:
+
+    python -I scripts/person.py sources/person sources/brain <working folder> public/fibres    # 25 seconds
+    python -I scripts/prepare.py surfaces <working folder>
+    node scripts/pack.ts <working folder> public/fibres
+    python -I scripts/crossings.py sources/person sources/person public/fibres                 # needs dipy
+    python -I scripts/paths.py sources/person <working folder> public/fibres                   # 7 seconds
+
 ## Where things are
 
 - `src/body`: what there is in each scan (`subjects.ts` ties it together), and how the files are read
-- `src/engine`: the 3D picture; `stage.ts` is the lens and the glow, `fibres.ts` draws the bundles, `beat.ts` moves the heart, `grain.ts` gives it its texture
+- `src/engine`: the 3D picture; `stage.ts` is the lens and the glow, `fibres.ts` draws the bundles, `spots.ts` the shapes where fibres cross, `beat.ts` moves the heart, `grain.ts` gives it its texture
 - `src/state`: what is set, and how it goes into the link
 - `src/learn`: tour, words, sources
 - `src/ui`: the page
-- `scripts`: from the scans to the files in `public`. `node scripts/shots.ts <folder>` takes pictures of all three scans while `pnpm dev` runs
+- `scripts`: from the scans to the files in `public`. `node scripts/shots.ts <folder>` takes pictures of all four scans while `pnpm dev` runs
 - `design-system`: the colours, icons and fonts that the page is built from
 - `sources`: the downloaded scans. They aren't kept in git
 
@@ -278,9 +315,9 @@ Person SCD0004501 of the [Sunnybrook Cardiac Data](https://www.cardiacatlas.org/
 
 | | |
 |---|---|
-| Brain scan, heart scan | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Brain scan, heart scan, measured fibres | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Torso | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Jakob Wasserthal, University Hospital Basel. Changed as described above |
-| Nerve fibres | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Maëlig Chauvel, Bastien Herlin, Ivy Uszynski, Cyril Poupon. Changed as described above |
+| Nerve fibres of the donated brain | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), Maëlig Chauvel, Bastien Herlin, Ivy Uszynski, Cyril Poupon. Changed as described above |
 | Names of the brain's parts | TemplateFlow's `tpl-MNI152NLin2009cAsym`, which asks for this notice: Copyright © 1993–2004 Louis Collins, McConnell Brain Imaging Centre, Montreal Neurological Institute, McGill University |
 
 The shapes, slices and fibres in `public/` are made from these, so the same terms and credits apply to them.

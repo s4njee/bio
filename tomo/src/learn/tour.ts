@@ -185,6 +185,81 @@ export const BRAIN_TOUR: readonly TourStep[] = [
   },
 ];
 
+export const PERSON_TOUR: readonly TourStep[] = [
+  {
+    title: 'One living person',
+    text: [
+      'This person lay in an [[mri|MRI]] scanner and held still. Nobody opened anything. What you see are paths that a computer worked out from how [[diffusion|water moves]] in their brain.',
+      'It is their own wiring, not an average of many people.',
+    ],
+    look: {},
+  },
+  {
+    title: 'The colour is the direction',
+    text: [
+      'Red threads run left and right, green ones front and back, blue ones up and down. A thread that bends changes its colour on the way.',
+      'Turn the brain. The colours stay with it.',
+    ],
+    look: {},
+    question: {
+      ask: 'A thick red band lies in the middle. What is it?',
+      answer:
+        'The bridge between the two halves. Its fibres go from one side to the other, so there they are red.',
+    },
+  },
+  {
+    title: 'What was really measured',
+    text: [
+      'Water never stands still. In the liquid it moves all ways alike, but along a nerve fibre it gets on faster than across. This [[slice]] shows for each spot which way was the easiest. Where it is dark, no way was.',
+    ],
+    look: { hasFibres: false, cut: 'front', window: 'ways' },
+  },
+  {
+    title: 'One spot, one answer',
+    text: [
+      'Here is a piece of that slice, close up. Each shape stands for one spot of 1.5 mm and points where water moves most easily. In the red band they are all slim and agree with each other.',
+    ],
+    look: { hasFibres: false, spots: 'one' },
+    question: {
+      ask: 'Further out many shapes are fat and nearly round. Are there no fibres in them?',
+      answer:
+        'There are. But they run in several directions through the same spot, and a method that gives only one answer mixes them all up.',
+    },
+  },
+  {
+    title: 'The same spots, asked better',
+    text: [
+      'A finer method allows more than one direction. Many of the fat shapes turn into crosses: red fibres from the bridge, blue ones on their way down, green ones from back to front.',
+      'So the fibres of a brain aren’t like cables in a tidy box. Many spots of white matter hold more than one direction. How many depends on how strictly you count: from 41 to 85 in a hundred.',
+    ],
+    look: { hasFibres: false, spots: 'all' },
+  },
+  {
+    title: 'From spots to a path',
+    text: [
+      'To draw a thread, the computer starts in one spot and takes small steps along the direction it finds there, again and again. This is the way from the top of the brain down into the stem.',
+      'Where fibres cross it can take a wrong turn. So a whole bundle can be trusted more than any single thread.',
+    ],
+    look: { family: 'own-motor', isAlone: true },
+  },
+  {
+    title: 'What gets lost',
+    text: [
+      'This thin arch comes from the hippocampus, which makes memories. It lies in liquid, so the scan hardly catches it. Of about 800,000 computed paths, 1,365 follow it, and most of them stray before they reach both ends. Only the part along the liquid is drawn.',
+      'At first a simple rule had picked the wrong threads for it. That only came out when somebody looked at them from all sides.',
+    ],
+    look: { family: 'own-fornix', isAlone: true },
+    near: true,
+  },
+  {
+    title: 'Bundles with a name',
+    text: [
+      'Now each bundle has a colour of its own, and all threads without a name are gone. Compare them with the donated brain, where 39 people were averaged. The great bundles are the same in everyone. Their exact shape isn’t.',
+    ],
+    look: { isByBundle: true, flips: new Set(['own-rest']) },
+  },
+];
+
 export const HEART_TOUR: readonly TourStep[] = [
   {
     title: 'A real heart, beating',

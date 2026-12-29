@@ -13,6 +13,7 @@ import {
   Vector4,
 } from 'three';
 import type { Bundle } from '../body/fibres.ts';
+import { COLOR_OF_WAY } from '../body/ways.ts';
 
 const VERTEX = /* glsl */ `
   attribute vec3 way;
@@ -20,9 +21,10 @@ const VERTEX = /* glsl */ `
   attribute vec3 place;
   uniform float wide, pixel, much, share;
   uniform vec4 plane;
-  varying vec3 vSide, vEye, vWay;
+  varying vec3 vSide, vEye, vWay, vTrue;
   varying float vEdge, vAlong, vOwn, vThin, vCut;
   void main() {
+    vTrue = way;
     vCut = dot(plane.xyz, (modelMatrix * vec4(position, 1.0)).xyz) + plane.w;
     vec4 seen = modelViewMatrix * vec4(position, 1.0);
     vec3 along = normalize(normalMatrix * way);
@@ -42,19 +44,20 @@ const VERTEX = /* glsl */ `
 
 const FRAGMENT = /* glsl */ `
   uniform vec3 color;
-  uniform float time, gain, known, pace, nearest, depth;
-  varying vec3 vSide, vEye, vWay;
+  uniform float time, gain, known, pace, nearest, depth, byWay;
+  varying vec3 vSide, vEye, vWay, vTrue;
   varying float vEdge, vAlong, vOwn, vThin, vCut;
+  ${COLOR_OF_WAY}
   void main() {
     if (vCut < 0.0) discard;
     // Round like a thread, and shining along its length like hair.
     float up = sqrt(max(0.0, 1.0 - vEdge * vEdge));
-    vec3 normal = normalize(vSide * vEdge + vEye * up);
+    vec3 normal = normalize(vSide * vEdge + vEye * (up + 1e-4));
     vec3 lamp = normalize(vec3(-0.5, 0.75, 0.45));
     float lit = 0.32 + 0.68 * max(0.0, dot(normal, lamp));
     float across = dot(vWay, normalize(lamp + vEye));
     float shine = pow(max(0.0, 1.0 - across * across), 40.0);
-    vec3 base = color * (0.85 + 0.3 * vOwn);
+    vec3 base = mix(color, colorOfWay(vTrue), byWay) * (0.85 + 0.3 * vOwn);
     vec3 light = base * lit * 0.74 + (0.8 * base + 0.06) * shine * 0.28;
     // Small lights that run along. Where the direction isn't known, half of them run each way.
     float turned = known > 0.5 || fract(vOwn * 91.7) > 0.5 ? vAlong : 1.0 - vAlong;
@@ -87,6 +90,8 @@ export class Fibres {
   private readonly time = { value: 0 };
   private readonly pixel = { value: 0.001 };
   private readonly nearest = { value: 0 };
+  /** 1 when the colour tells the direction, 0 when it tells the bundle. */
+  private readonly byWay = { value: 0 };
   private readonly plane = { value: new Vector4(0, 0, 0, 1) };
 
   constructor(bundles: readonly Bundle[], scale: number, colorOf: (id: string) => string) {
@@ -110,6 +115,7 @@ export class Fibres {
           pace: { value: Math.max(1, bundle.mm / 90) },
           nearest: this.nearest,
           depth: { value: 6 },
+          byWay: this.byWay,
         },
       });
       const mesh = new Mesh(ribbons(bundle), material);
@@ -138,6 +144,10 @@ export class Fibres {
       }
     }
     this.place();
+  }
+
+  color(isByWay: boolean): void {
+    this.byWay.value = isByWay ? 1 : 0;
   }
 
   /** One step on. Tells whether anything but the running lights still moves. */

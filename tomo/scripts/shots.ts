@@ -9,7 +9,7 @@ const take = async (name: string, link: string, width = 1440, height = 900) => {
   page.on('pageerror', (e) => console.log(name, String(e)));
   await page.goto(`http://localhost:5194/${link}`);
   await page.getByRole('slider', { name: 'Peel' }).waitFor();
-  if (link.includes('cut=')) await page.getByText('Her left').waitFor();
+  if (link.includes('cut=')) await page.getByText(/^(Her|Their) left$/).waitFor();
   await page.waitForTimeout(1200);
   await page.screenshot({ path: `${folder}/${name}.png` });
   await page.close();
@@ -33,5 +33,12 @@ await Promise.all([
   take('heart-glass', '#/?scan=heart&still=9&peel=1'),
   take('heart-apart', '#/?scan=heart&still=0&apart=100'),
   take('heart-phone', '#/?scan=heart&still=0', 390, 844),
+]);
+await Promise.all([
+  take('fibres', '#/?scan=fibres'),
+  take('fibres-one', '#/?scan=fibres&spots=one'),
+  take('fibres-all', '#/?scan=fibres&spots=all'),
+  take('fibres-cut', '#/?scan=fibres&fibres=off&cut=front-88&light=ways'),
+  take('fibres-phone', '#/?scan=fibres', 390, 844),
 ]);
 await browser.close();

@@ -233,6 +233,102 @@ test('lights up the nerve fibres, and names one', async ({ page }) => {
   await expect(button).toBeHidden();
 });
 
+test('shows one person’s own fibres, by direction and by bundle', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, './');
+  await page
+    .getByRole('group', { name: 'Which scan' })
+    .getByRole('button', { name: 'Fibres' })
+    .click();
+  await expect(page).toHaveURL(/scan=fibres$/);
+  const button = page.getByRole('button', { name: 'Nerve fibres', exact: true });
+  await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await expect.poll(() => lit(page, '.viewport canvas')).toBeGreaterThan(0.2);
+  const colours = page.getByRole('list', { name: 'What the colours mean' });
+  await expect(colours.getByRole('listitem')).toHaveCount(3);
+  await page.getByRole('button', { name: 'Colour by bundle' }).click();
+  await expect(page).toHaveURL(/by=bundle/);
+  await expect(colours).toBeHidden();
+  await page.getByRole('button', { name: 'Colour by direction' }).click();
+  await expect(colours).toBeVisible();
+
+  const parts = page.getByRole('navigation', { name: 'Parts' });
+  await parts.getByRole('button', { name: 'Arch', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Measured in this person' })).toBeVisible();
+  await expect(page.getByText(/of 1,365 that were computed/)).toBeVisible();
+
+  // Without the light, the brain is solid.
+  await button.click();
+  await expect(page).toHaveURL(/fibres=off/);
+  await page.reload();
+  await expect(button).toHaveAttribute('aria-pressed', 'false');
+
+  // The two brains keep their fibres apart.
+  await page
+    .getByRole('group', { name: 'Which scan' })
+    .getByRole('button', { name: 'Brain' })
+    .click();
+  await button.click();
+  await parts.getByRole('button', { name: 'Fornix', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'From 39 other brains' })).toBeVisible();
+  await expect(colours).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Where fibres cross' })).toBeHidden();
+});
+
+test('shows where fibres cross, with both answers', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await open(page, './#/?scan=fibres');
+  await page.getByRole('button', { name: 'Where fibres cross' }).click();
+  const answers = page.getByRole('group', { name: 'What each spot shows' });
+  await expect(answers.getByRole('button', { name: 'One direction' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(page).toHaveURL(/spots=one/);
+  const box = (await page.locator('.viewport-host').boundingBox())!;
+  const note = page.locator('.hover-note');
+  const point = async (text: RegExp) =>
+    expect(async () => {
+      await page.mouse.move(
+        box.x + box.width * (0.45 + 0.1 * Math.random()),
+        box.y + box.height * 0.45,
+      );
+      await expect(note).toHaveText(text, { timeout: 500 });
+    }).toPass();
+  await point(/^(One|No clear) direction, order 0\.\d\d$/);
+  await answers.getByRole('button', { name: 'All directions' }).click();
+  await expect(page).toHaveURL(/spots=all/);
+  await point(/^(Two|Three|Four) directions( or more)?, order 0\.\d\d$/);
+  // A click on a spot picks nothing, and a cut is another picture.
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.45);
+  await expect(page).toHaveURL(/spots=all/);
+  await page.getByRole('button', { name: 'Cut', exact: true }).click();
+  await expect(answers).toBeHidden();
+  await expect(page.getByText('Their left')).toBeVisible();
+  await page.getByRole('button', { name: 'Directions', exact: true }).click();
+  await expect.poll(() => lit(page, '.slice', 40)).toBeGreaterThan(0.02);
+  await page.keyboard.press('x');
+  await expect(answers).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(answers).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Nerve fibres', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});
+
+test('says so when the crossings can’t be loaded, and tries again', async ({ browser }) => {
+  const page = await browser.newPage();
+  await page.route('**/crossings.bin', (route) => route.abort());
+  await open(page, './#/?scan=fibres&spots=all');
+  const again = page.getByRole('button', { name: 'It didn’t load. Try again' });
+  await expect(again).toBeVisible();
+  await page.unroute('**/crossings.bin');
+  await again.click();
+  await expect(again).toBeHidden();
+  await page.close();
+});
+
 test('says so when the fibres can’t be loaded, and tries again', async ({ browser }) => {
   const page = await browser.newPage();
   await page.route('**/fibres.bin', (route) => route.abort());
@@ -336,6 +432,16 @@ test.describe('on a phone', () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       390,
     );
+  });
+  test('the fibres fit too, also where they cross', async ({ page }) => {
+    await open(page, './#/?scan=fibres');
+    const wide = () => page.evaluate(() => document.documentElement.scrollWidth);
+    await expect.poll(() => lit(page, '.viewport canvas')).toBeGreaterThan(0.2);
+    expect(await wide()).toBeLessThanOrEqual(390);
+    await page.getByRole('button', { name: 'Where fibres cross' }).click();
+    const bar = (await page.locator('.spot-bar').boundingBox())!;
+    expect(bar.x).toBeGreaterThanOrEqual(0);
+    expect(bar.x + bar.width).toBeLessThanOrEqual(390);
   });
   test('the heart fits too, also with the cut open', async ({ page }) => {
     await open(page, './#/?scan=heart&cut=front-2');

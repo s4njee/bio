@@ -98,6 +98,12 @@ export const GLOSSARY: readonly Entry[] = [
     more: 'A fatty coat around the fibres makes it look white. In the MRI on this page it is darker than [[grey-matter|grey matter]]. In many other MRIs it is the other way round, because one can choose what shines.',
   },
   {
+    id: 'diffusion',
+    word: 'Diffusion',
+    short: 'The restless wandering of tiny particles, such as water.',
+    more: 'Water in the body is never still. In a nerve fibre it gets on along the fibre more easily than out through its fatty coat. An [[mri]] can be set so that a spot gets darker the further its water moves in one chosen direction. After many directions one knows how the fibres there lie.',
+  },
+  {
     id: 'tractography',
     word: 'Tractography',
     short: 'Working out the paths of nerve fibres from how water moves in the brain.',

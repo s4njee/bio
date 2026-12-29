@@ -20,7 +20,8 @@ export const KEYS: readonly (readonly [string, string])[] = [
   ['Cut from above, front or side', '1, 2 or 3'],
   ['Move the cut', 'Page Up or Page Down'],
   ['Pull apart, or together', 'P'],
-  ['Nerve fibres on or off, in the brain', 'N'],
+  ['Nerve fibres on or off, in a brain', 'N'],
+  ['Where fibres cross, one direction or all', 'X'],
   ['Stop the heart, or let it beat', 'Space'],
   ['Show the picked part alone', 'A'],
   ['Hide the picked part', 'H'],
@@ -41,7 +42,7 @@ export function handleShortcut(event: KeyboardEvent, app: App, showHelp: () => v
     event.preventDefault();
     return showHelp();
   }
-  const { step, cut, apart, family, isAlone, hasFibres, scan, still } = app.now();
+  const { step, cut, apart, family, isAlone, hasFibres, spots, scan, still } = app.now();
   const engine = app.engine();
   const far = event.shiftKey ? 0.35 : 0.09;
   const act = (
@@ -53,7 +54,7 @@ export function handleShortcut(event: KeyboardEvent, app: App, showHelp: () => v
       '+': engine && (() => engine.zoom(1 / 1.12)),
       '=': engine && (() => engine.zoom(1 / 1.12)),
       '-': engine && (() => engine.zoom(1.12)),
-      f: engine && (() => (cut ? engine.face(cut) : engine.fit())),
+      f: engine && (() => (spots ? engine.faceSpots() : cut ? engine.face(cut) : engine.fit())),
       ']': () => app.peel(step + 1),
       '[': () => app.peel(step - 1),
       1: () => app.setCut(cut === 'top' ? null : 'top'),
@@ -66,10 +67,17 @@ export function handleShortcut(event: KeyboardEvent, app: App, showHelp: () => v
           ? () => app.beat(still !== null)
           : null,
       p: () => app.pull(apart > 0 ? 0 : 1),
-      n: scan === 'brain' ? () => app.showFibres(!hasFibres) : null,
+      n: app.subject().fibres ? () => app.showFibres(!hasFibres) : null,
+      x: app.subject().spotsAt ? () => app.showSpots(spots === 'one' ? 'all' : 'one') : null,
       a: family && (() => app.change({ isAlone: !isAlone })),
       h: family && (() => app.toggle([family], false)),
-      Escape: family ? () => app.choose(null) : cut ? () => app.setCut(null) : null,
+      Escape: family
+        ? () => app.choose(null)
+        : cut
+          ? () => app.setCut(null)
+          : spots
+            ? () => app.showSpots(null)
+            : null,
     } as Record<string, (() => void) | null>
   )[event.key.length === 1 ? event.key.toLowerCase() : event.key];
   if (!act) return;

@@ -16,7 +16,7 @@ export function ScanCard() {
             when={app.look().scan === 'torso'}
             fallback={
               <Show
-                when={app.look().scan === 'brain'}
+                when={app.look().scan !== 'heart'}
                 fallback={
                   <Text text="The scanner made [[cine|films]] of single slices, each through the whole beat. What you see at a cut is such a film, untouched. All shapes on this page were made from them, so a cut is only possible where a slice was taken: at 12 places across, 7 lengthwise and 10 from the side." />
                 }
@@ -69,7 +69,7 @@ export function ScanCard() {
           fallback={
             <p class="faint">
               An MRI has no fixed scale, as a CT has.{' '}
-              {app.look().scan === 'brain' ? 'Here the usual white matter counts as 100.' : ''}
+              {app.look().scan !== 'heart' ? 'Here the usual white matter counts as 100.' : ''}
             </p>
           }
         >
@@ -79,7 +79,29 @@ export function ScanCard() {
       <Show when={app.look().scan === 'torso'}>
         <Shadow />
       </Show>
+      <Show when={app.subject().spotsAt}>
+        <Directions />
+      </Show>
     </div>
+  );
+}
+
+function Directions() {
+  const app = useApp();
+  return (
+    <section>
+      <h3>How the directions were measured</h3>
+      <p>
+        <Text text="This person was scanned twice over: once for the grey picture, and once for [[diffusion|how water moves]]. Water slips along a nerve fibre more easily than across it. The scanner tried 90 directions at each of three strengths, and all of it five times, because a single picture is very noisy." />
+      </p>
+      <p>
+        From that a computer worked out in which directions the fibres run in each spot. The spots
+        are 1.5 mm wide.
+      </p>
+      <Button onClick={() => app.showSpots(app.look().spots ? null : 'one')}>
+        {app.look().spots ? 'Back to the fibres' : 'See what each spot says'}
+      </Button>
+    </section>
   );
 }
 
