@@ -59,7 +59,6 @@ The shapes come from the scans and not from drawings, and a cut always shows the
 The brain can be turned to glass, which lights up its main nerve fibres. Those are an average of 39
 other people, fitted to the same shape. For learning, not for diagnosis.
 [Its README](tomo/README.md) tells in detail how the brain was made, and how sure each thing is.
-The heart is in the source but not on the live site yet.
 
 ## Running them
 

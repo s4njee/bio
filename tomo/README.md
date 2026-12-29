@@ -2,7 +2,7 @@
 
 Three real scans to turn, peel, pull apart and cut: a torso from a CT, a brain from an MRI, and a beating heart from an MRI film. For learning, not for diagnosis.
 
-The torso and the brain are live at https://scans.mk7s.dev. The heart is finished here but not on the site yet.
+All three are live at https://scans.mk7s.dev.
 
 ![The brain whole, without its outer layer, and with only the deep parts left](docs/pictures/brain-peeled.webp)
 
