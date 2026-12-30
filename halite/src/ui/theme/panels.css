@@ -1,0 +1,628 @@
+/* The explanations on the right, and what is in them. */
+
+:root {
+  --plot: var(--accent);
+  --plot-second: #c98a1f;
+  --right: #4fa866;
+  --wrong: var(--status-error);
+}
+
+.side-panel {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: clamp(320px, 32vw, 420px);
+  min-height: 0;
+  border-left: 1px solid var(--border-default);
+  overflow: hidden;
+}
+
+@media (max-width: 767px) {
+  .side-panel {
+    width: 100%;
+    height: 50%;
+    border-top: 1px solid var(--border-default);
+    border-left: 0;
+  }
+}
+
+.side-panel .tabs {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.side-panel .tab-bar {
+  padding-bottom: var(--space-6);
+  border-bottom: 1px solid var(--border-default);
+}
+
+.side-panel .tab-list {
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.side-panel .tab-list > * {
+  flex: none;
+  padding-inline: 7px;
+  white-space: nowrap;
+}
+
+.side-panel [role='tabpanel'] {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--space-16);
+}
+
+.card-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-20, 20px);
+}
+
+.card-stack section,
+.dialog-body section,
+.card-stack > details,
+.quiz {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--space-8);
+}
+
+.card-stack section > *,
+.dialog-body section > * {
+  max-width: 100%;
+}
+
+.card-stack h2 {
+  color: var(--text-primary);
+  font-size: 17px;
+  font-weight: var(--weight-title);
+  line-height: 1.3;
+}
+
+.card-stack h3,
+.dialog-body h3 {
+  margin: 0;
+  color: var(--text-primary);
+  font-size: var(--body-size);
+  font-weight: var(--weight-title);
+}
+
+.card-stack p {
+  line-height: 1.55;
+}
+
+.card-stack strong,
+.dialog-body strong {
+  color: var(--text-primary);
+  font-weight: var(--weight-title);
+}
+
+.faint {
+  color: var(--text-faint);
+  font-size: var(--caption-size);
+}
+
+.card-stack a {
+  color: var(--text-primary);
+}
+
+.formula {
+  color: var(--text-primary);
+  font-size: 15px;
+}
+
+.formula span {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--body-size);
+}
+
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.card-stack .facts,
+.card-stack .table,
+.card-stack .table-scroll,
+.card-stack .slider,
+.card-stack .choice,
+.card-stack .meter,
+.wide-range,
+.tour-list,
+.scene-list,
+.quizzes,
+.words,
+.link-row,
+.lattices,
+.plot,
+.ratio,
+.bragg {
+  width: 100%;
+}
+
+details > summary {
+  color: var(--text-primary);
+  cursor: pointer;
+}
+
+details[open] > summary {
+  margin-bottom: var(--space-8);
+}
+
+.card-stack details[open] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: var(--space-8);
+}
+
+.deeper {
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--border-default);
+}
+
+/* Choices */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6);
+}
+
+.chip {
+  min-height: var(--h-control);
+  padding: 2px var(--space-10);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--bg-control);
+  color: var(--text-body);
+  text-align: left;
+}
+
+.chip:hover {
+  background: var(--bg-control-active);
+}
+
+.chip[aria-pressed='true'] {
+  border-color: var(--border-strong);
+  background: var(--selected);
+  color: var(--text-primary);
+}
+
+.chip span {
+  color: var(--text-muted);
+}
+
+.ideas {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+}
+
+.idea,
+.tour-row {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: var(--space-6) var(--space-8);
+  border-radius: var(--radius-control);
+  background: var(--bg-control);
+  text-align: left;
+}
+
+.idea:hover,
+.tour-row:hover {
+  background: var(--bg-control-active);
+  color: var(--text-primary);
+}
+
+.tour-list,
+.scene-list {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.tour-row span {
+  color: var(--text-muted);
+}
+
+.pages {
+  display: flex;
+  gap: var(--space-4);
+  margin-bottom: var(--space-16);
+}
+
+.pages button {
+  height: var(--h-control);
+  padding: 0 var(--space-10);
+  border-radius: var(--radius-control);
+  color: var(--text-muted);
+}
+
+.pages button:hover {
+  background: var(--hover);
+}
+
+.pages button[aria-current] {
+  background: var(--selected);
+  color: var(--text-primary);
+}
+
+/* Tables and steps */
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.table {
+  border-collapse: collapse;
+  font-size: var(--caption-size);
+}
+
+.table th,
+.table td {
+  padding: var(--space-4) var(--space-8) var(--space-4) 0;
+  border-bottom: 1px solid var(--border-default);
+  font-weight: 400;
+  text-align: left;
+  vertical-align: bottom;
+}
+
+.table thead th {
+  color: var(--text-muted);
+}
+
+.table tbody th {
+  color: var(--text-primary);
+}
+
+.table .number {
+  text-align: right;
+}
+
+.steps {
+  display: grid;
+  gap: var(--space-6);
+  padding-left: 1.4em;
+  list-style: decimal;
+  line-height: 1.55;
+}
+
+.plain-list {
+  display: grid;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.result {
+  width: 100%;
+  padding: var(--space-8) var(--space-10);
+  border-radius: var(--radius-control);
+  background: var(--selected);
+  color: var(--text-primary);
+}
+
+.warning {
+  color: var(--text-primary);
+}
+
+.meter {
+  height: 6px;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--bg-control-active);
+}
+
+.meter span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--text-muted);
+}
+
+/* Questions */
+
+.quizzes {
+  display: grid;
+  gap: var(--space-16);
+}
+
+.quiz-answer:empty {
+  display: none;
+}
+
+.chip.right {
+  border-color: var(--right);
+}
+
+.chip.wrong {
+  border-color: var(--wrong);
+}
+
+.chip.right::after {
+  content: ' ✓';
+}
+
+.chip.wrong::after {
+  content: ' ✗';
+}
+
+.answer,
+.small-field {
+  display: grid;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.small-field span {
+  color: var(--text-muted);
+  font-size: var(--caption-size);
+}
+
+.answer textarea,
+.small-field input,
+.small-field textarea,
+.link-field,
+.triple input {
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-6) var(--space-8);
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-control);
+  background: var(--window);
+  color: var(--text-primary);
+  font: inherit;
+  resize: vertical;
+}
+
+.link-row {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.link-field {
+  flex: 1;
+}
+
+.edit-row,
+.atom-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-8);
+}
+
+.atom-form {
+  display: flex;
+  align-items: end;
+  gap: var(--space-8);
+  width: 100%;
+}
+
+.triple {
+  display: flex;
+  gap: var(--space-8);
+}
+
+.triple label {
+  display: grid;
+  gap: 2px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.triple input {
+  width: 58px;
+  text-align: center;
+}
+
+.tour {
+  display: grid;
+  gap: var(--space-12);
+}
+
+.tour > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tour .card-stack p {
+  font-size: 15px;
+}
+
+.words details {
+  padding: var(--space-6) 0;
+  border-bottom: 1px solid var(--border-default);
+}
+
+.lattices {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.lattices > div {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.lattices span {
+  width: 110px;
+}
+
+/* The stack of layers, each shifted as it lies in the crystal */
+
+.stack {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+}
+
+.stack li {
+  width: 60%;
+  margin-left: calc(var(--shift) * 14%);
+  padding: 1px var(--space-8);
+  border-left: 8px solid var(--color);
+  border-radius: var(--radius-chip);
+  background: var(--bg-control-active);
+  color: var(--text-primary);
+}
+
+.stack li.fault {
+  outline: 1px dashed var(--text-muted);
+}
+
+.stack li span {
+  float: right;
+  color: var(--text-muted);
+}
+
+/* Drawings */
+
+.ratio {
+  max-height: 210px;
+}
+
+.ratio-large {
+  fill: color-mix(in srgb, var(--text-faint) 45%, transparent);
+  stroke: var(--text-muted);
+  stroke-width: 0.03;
+}
+
+.ratio-small {
+  fill: var(--accent);
+  stroke: var(--text-primary);
+  stroke-width: 0.03;
+}
+
+.ratio-small.loose {
+  fill-opacity: 0.4;
+  stroke-dasharray: 0.12 0.08;
+}
+
+.plot {
+  position: relative;
+}
+
+.plot svg {
+  display: block;
+}
+
+.plot-line {
+  fill: none;
+  stroke: var(--plot);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.plot-measured {
+  stroke: var(--plot-second);
+  stroke-width: 3.5;
+}
+
+.plot-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  margin: 0;
+  padding: 0 0 6px 30px;
+  color: var(--text-muted);
+  font-size: 12px;
+  list-style: none;
+}
+
+.plot-legend li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.plot-key {
+  width: 14px;
+  height: 2px;
+  background: var(--plot);
+}
+
+.plot-key-measured {
+  background: var(--plot-second);
+}
+
+.plot-axis {
+  stroke: var(--border-strong);
+}
+
+.plot-grid {
+  stroke: var(--border-default);
+}
+
+.plot-mark {
+  stroke: var(--text-faint);
+}
+
+.plot-tick,
+.plot-peak {
+  fill: var(--text-muted);
+  font-size: 11px;
+}
+
+.plot-name {
+  fill: var(--text-primary);
+  font-size: 12px;
+}
+
+.plot-note {
+  position: absolute;
+  top: calc(100% - 26px);
+  z-index: 2;
+  min-width: 140px;
+  padding: var(--space-6) var(--space-8);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-control);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-menu);
+  font-size: var(--caption-size);
+  pointer-events: none;
+}
+
+.bragg-plane {
+  stroke: var(--border-strong);
+}
+
+.bragg-atom {
+  fill: var(--text-faint);
+}
+
+.bragg-wave {
+  fill: none;
+  stroke-width: 1.6;
+}
+
+.bragg-wave-0 {
+  stroke: var(--plot);
+}
+
+.bragg-wave-1 {
+  stroke: var(--plot-second);
+}
+
+.bragg-detour {
+  fill: none;
+  stroke: color-mix(in srgb, var(--plot-second) 35%, transparent);
+  stroke-width: 9;
+}
+
+.bragg-foot {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-dasharray: 3 3;
+}

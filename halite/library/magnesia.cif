@@ -1,0 +1,27 @@
+data_magnesia
+_chemical_name_common 'Magnesium oxide'
+_cod_database_code 9000490
+loop_
+_publ_author_name
+'Hazen'
+_journal_name_full 'American Mineralogist'
+_journal_volume 61
+_journal_page_first 266
+_journal_year 1976
+_cell_length_a 4.211
+_cell_length_b 4.211
+_cell_length_c 4.211
+_cell_angle_alpha 90
+_cell_angle_beta 90
+_cell_angle_gamma 90
+_space_group_name_H-M_alt 'F m -3 m'
+_space_group_name_Hall '-F 4 2 3'
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_U_iso_or_equiv
+Mg Mg 0 0 0 0.00431
+O O 0.5 0.5 0.5 0.00469

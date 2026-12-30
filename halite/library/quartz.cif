@@ -1,0 +1,40 @@
+data_quartz
+_chemical_name_common 'Quartz'
+_cod_database_code 9013321
+loop_
+_publ_author_name
+'Antao'
+'Hassan'
+'Wang'
+'Lee'
+'Toby'
+_journal_name_full 'The Canadian Mineralogist'
+_journal_volume 46
+_journal_page_first 1501
+_journal_year 2008
+_cell_length_a 4.913437
+_cell_length_b 4.913437
+_cell_length_c 5.405118
+_cell_angle_alpha 90
+_cell_angle_beta 90
+_cell_angle_gamma 120
+_space_group_name_H-M_alt 'P 32 2 1'
+_space_group_name_Hall 'P 32 2"'
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+Si Si 0.47 0 0.666667
+O O 0.4146 0.2678 0.78543
+loop_
+_atom_site_aniso_label
+_atom_site_aniso_U_11
+_atom_site_aniso_U_22
+_atom_site_aniso_U_33
+_atom_site_aniso_U_12
+_atom_site_aniso_U_13
+_atom_site_aniso_U_23
+Si 0.00733 0.0059 0.00535 0.00294 0.00027 0.00055
+O 0.012 0.0105 0.0118 0.0065 -0.0029 -0.004

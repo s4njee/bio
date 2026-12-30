@@ -1,0 +1,183 @@
+/* The start screen and the finder */
+
+.start {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  overflow-y: auto;
+  padding: var(--space-20) clamp(16px, 5vw, 56px) 64px;
+  background: var(--panel);
+}
+
+.start-head {
+  display: grid;
+  gap: var(--space-12);
+  justify-items: start;
+  max-width: 620px;
+  padding: clamp(12px, 5vh, 48px) 0 var(--space-20);
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 23px;
+}
+
+.start-head h1 {
+  color: var(--text-primary);
+  font-size: clamp(24px, 4vw, 34px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+.start-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-8);
+}
+
+.start-actions .button {
+  height: 36px;
+}
+
+.start-wait {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.finder {
+  display: grid;
+  gap: 28px;
+}
+
+.finder-search {
+  display: flex;
+  gap: var(--space-8);
+  max-width: 620px;
+}
+
+.finder-search .field {
+  flex: 1;
+  min-width: 0;
+}
+
+.finder-search .button {
+  height: 32px;
+}
+
+.finder-none {
+  max-width: 560px;
+  color: var(--text-muted);
+}
+
+.shelf h2 {
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.shelf p {
+  margin-bottom: var(--space-10);
+  color: var(--text-muted);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: var(--space-8);
+}
+
+.card {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  width: 100%;
+  height: 100%;
+  align-content: start;
+  padding: var(--space-14) var(--space-8) var(--space-10);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-panel);
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  font-size: var(--caption-size);
+  line-height: 17px;
+  text-align: center;
+}
+
+.card:hover {
+  border-color: var(--border-strong);
+  background: var(--bg-control-active);
+}
+
+.card strong {
+  margin-top: var(--space-8);
+  color: var(--text-primary);
+  font-size: var(--body-size);
+  font-weight: var(--weight-title);
+}
+
+.drawing {
+  display: block;
+  width: 64px;
+  height: 64px;
+}
+
+/* In the window that opens over a crystal, as many as possible are seen without scrolling. */
+.finder-compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: start;
+  overflow-y: auto;
+  min-height: 0;
+  gap: var(--space-14) var(--space-20);
+}
+
+.finder-compact > * {
+  width: 100%;
+}
+
+.finder-compact .finder-search {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  max-width: none;
+  padding-bottom: var(--space-4);
+  background: var(--bg-elevated);
+}
+
+/* Short shelves share a row. */
+.finder-compact .shelf {
+  flex: var(--count) 1 calc(var(--count) * 112px);
+  width: auto;
+  min-width: min(100%, 220px);
+  max-width: 100%;
+  align-content: start;
+  gap: var(--space-6);
+}
+
+.finder-compact .shelf .cards {
+  width: 100%;
+}
+
+.finder-compact .cards {
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: var(--space-6);
+}
+
+.finder-compact .card {
+  padding: var(--space-8) var(--space-4) var(--space-6);
+}
+
+.finder-compact .card strong {
+  margin-top: var(--space-4);
+}
+
+.finder-compact .drawing {
+  width: 48px;
+  height: 48px;
+}
+
+@media (max-width: 767px) {
+  .cards {
+    grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  }
+}

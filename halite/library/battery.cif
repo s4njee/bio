@@ -1,0 +1,41 @@
+data_battery
+_chemical_name_common 'Lithium cobalt oxide'
+_cod_database_code 4505482
+loop_
+_publ_author_name
+'Lin'
+'Li'
+'Gray'
+'Mitchell'
+_journal_name_full 'Crystal Growth & Design'
+_journal_volume 12
+_journal_page_first 1232
+_journal_year 2012
+_cell_length_a 2.8150
+_cell_length_b 2.8150
+_cell_length_c 14.0516
+_cell_angle_alpha 90.00
+_cell_angle_beta 90.00
+_cell_angle_gamma 120.00
+_space_group_name_H-M_alt 'R -3 m :H'
+_space_group_name_Hall '-R 3 2"'
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+Li Li 0 0 0
+Co Co 0 0 0.5
+O O 0 0 0.2397
+loop_
+_atom_site_aniso_label
+_atom_site_aniso_U_11
+_atom_site_aniso_U_22
+_atom_site_aniso_U_33
+_atom_site_aniso_U_12
+_atom_site_aniso_U_13
+_atom_site_aniso_U_23
+Li 0.015 0.015 0.012 0.0076 0 0
+Co 0.0039 0.0039 0.0065 0.00193 0 0
+O 0.0058 0.0058 0.0095 0.0029 0 0

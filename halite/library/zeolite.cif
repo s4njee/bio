@@ -1,0 +1,25 @@
+data_zeolite
+_chemical_name_common 'Zeolite A, framework only'
+loop_
+_publ_author_name
+'Baerlocher'
+'McCusker'
+_journal_name_full 'Database of Zeolite Structures, framework LTA, www.iza-structure.org'
+_cell_length_a 11.919
+_cell_length_b 11.919
+_cell_length_c 11.919
+_cell_angle_alpha 90
+_cell_angle_beta 90
+_cell_angle_gamma 90
+_space_group_name_H-M_alt 'P m -3 m'
+_space_group_name_Hall '-P 4 2 3'
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+Si Si 0 0.1823 0.3684
+O1 O 0 0.2122 0.5
+O2 O 0.1103 0.1103 0.3384
+O3 O 0 0.2967 0.2967

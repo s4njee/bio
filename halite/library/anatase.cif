@@ -1,0 +1,29 @@
+data_anatase
+_chemical_name_common 'Anatase'
+_cod_database_code 9008213
+loop_
+_publ_author_name
+'Horn'
+'Schwerdtfeger'
+'Meagher'
+_journal_name_full 'Zeitschrift fur Kristallographie'
+_journal_volume 136
+_journal_page_first 273
+_journal_year 1972
+_cell_length_a 3.7842
+_cell_length_b 3.7842
+_cell_length_c 9.5146
+_cell_angle_alpha 90
+_cell_angle_beta 90
+_cell_angle_gamma 90
+_space_group_name_H-M_alt 'I 41/a m d :1'
+_space_group_name_Hall 'I 4bw 2bw -1bw'
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_U_iso_or_equiv
+Ti Ti 0 0 0 0.00494
+O O 0 0 0.2081 0.00776

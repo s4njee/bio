@@ -1,0 +1,39 @@
+data_chalk
+_chemical_name_common 'Calcite'
+_cod_database_code 9000965
+loop_
+_publ_author_name
+'Markgraf'
+'Reeder'
+_journal_name_full 'American Mineralogist'
+_journal_volume 70
+_journal_page_first 590
+_journal_year 1985
+_cell_length_a 4.988
+_cell_length_b 4.988
+_cell_length_c 17.061
+_cell_angle_alpha 90
+_cell_angle_beta 90
+_cell_angle_gamma 120
+_space_group_name_H-M_alt 'R -3 c :H'
+_space_group_name_Hall '-R 3 2"c'
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+Ca Ca 0 0 0
+C C 0 0 0.25
+O O 0.2567 0 0.25
+loop_
+_atom_site_aniso_label
+_atom_site_aniso_U_11
+_atom_site_aniso_U_22
+_atom_site_aniso_U_33
+_atom_site_aniso_U_12
+_atom_site_aniso_U_13
+_atom_site_aniso_U_23
+Ca 0.01153 0.01153 0.01253 0.00577 0 0
+C 0.01134 0.01134 0.0118 0.00567 0 0
+O 0.01342 0.0242 0.02345 0.0121 -0.00411 -0.00821
