@@ -349,6 +349,48 @@ const TEXTS: Readonly<Record<string, SceneText>> = {
     honest:
       'The loop shows six steps, with the two motors slightly out of phase. The parcel’s coat proteins are left out.',
   },
+  engines: {
+    intro: [
+      'Four motors from cells like yours, all at the same scale and all slowed down by the same amount. So you can compare them: how large they are, how far they step and how fast they get on.',
+      '[[kinesin|Kinesin]] and [[dynein]] share a kind of track, the [[microtubule]], and go opposite ways on it. Myosin V takes the thin [[actin]] instead. All three carry the same parcel here, a bubble of [[membrane]].',
+      'The fourth walks nowhere. ATP synthase sits in the skin of a [[mitochondrion]] and turns. It makes the [[atp|ATP]] that the others burn as they walk.',
+    ],
+    look: [
+      ['kinesin', 'About one step in a second here. In life, about a hundred.'],
+      ['dynein', 'Four feet, uneven steps, and sometimes one back.'],
+      ['dynactin', 'Turn the picture to see how it lies along the tube.'],
+      ['myosinV', 'It rests for long, then the leg behind swings to the front.'],
+      [
+        'humanSynthase',
+        'The one in front has no membrane before it, so that its ring can be seen. One of the eight parts of the ring is pale, to show how it turns.',
+      ],
+    ],
+    honest:
+      'The film is about a hundred times slower than life, for all four alike. The speeds were measured outside of cells for kinesin and dynein, and inside for myosin V: 0.9, 1.35 and 0.6 thousandths of a millimetre in a second. For ATP synthase 100 ATP in a second were taken: yeast reached 120 in a test tube, and one estimate for cow hearts is 440. Dynein, dynactin, the feet of kinesin and myosin and the synthase have measured shapes; the threads to the parcels are drawn. When dynein really moves which foot is not known, so its steps here are made up, 8 to 33 nm long. Here every motor walks from one end to the other, but in life they let go sooner or later. Most parcels are larger. The tracks stand in a gap, and the crowd was moved behind them; around the synthase it is thinner than in life. The protons are drawn many times too large.',
+  },
+  centriole: {
+    intro: [
+      'Near the middle of most of your cells stand two small barrels, each called a [[centriole]]. You look into the end of one. Its wall is made of nine blades, set at a slant like the blades of a turbine, and each blade is three tubes side by side.',
+      'A cloud of proteins gathers around it. In the cloud sit rings that are just as wide as a [[microtubule]]. A tube has a hard time starting by itself, but on such a ring it starts easily. [[tubulin|Pairs of tubulin]] join on, and the tubes of the cell grow out from here, and motors find their way along them.',
+      'Before a cell divides, each old centriole gets one new one, at its side and at a right angle. It begins with a wheel that has nine spokes. A tube starts at the tip of each spoke, and that is why there are nine blades again. In our cells the wheel is taken away later, when the cell divides.',
+      'A centriole can also move to the skin of a cell. There its nine blades grow on into a hair, with nine double tubes. You can see one in “A beating hair, cut across”.',
+    ],
+    look: [
+      [
+        'tripleTube',
+        'Three tubes in three colours: a whole one inside, and two that share a wall.',
+      ],
+      [
+        'cartwheel',
+        'It is only in the new one, on the right. Turn the picture to look along it, and count its nine spokes.',
+      ],
+      ['seedRing', 'One at the foot of every tube.'],
+      ['tubulin', 'In the second step, watch single pairs join the tube at the upper left.'],
+      ['bladeTie', 'Each blade is tied to the next.'],
+    ],
+    honest:
+      'No structure of a whole blade was found. The first two tubes come from a hair of the airway, and the third was laid on the second in the same way as the second lies on the first. The ties, the outer half of the spokes and the cloud were drawn by hand. The barrel is really about three times as long as the piece shown, and has a lining inside and arms at its far end, which are left out. The cloud is a dense web of many proteins; here it is thin, so that you can see the rings. How many tubes grow is a rough choice. The wheel is built from the parts of a single-celled creature that lives in termites. Three blades of the new centriole are left out in front, so that you can look at the wheel. The order of the steps is real, but the ways that the pieces take were made up, and what takes half a minute here takes hours in a cell. The crowd is thinner than in life.',
+  },
   crawl: {
     intro: [
       'Many of your cells can crawl. White blood cells crawl after bacteria, and skin cells crawl to close a wound. They push out a thin, flat sheet in front. You look down on the edge of such a sheet, with its upper skin taken away. Forward is up.',
@@ -437,6 +479,39 @@ const TEXTS: Readonly<Record<string, SceneText>> = {
     honest:
       'The machine is drawn from a structure, but the DNA was laid through the picture so that you can follow it. In truth it is far more tangled, and the lower thread may be bent back to the machine. That spools go up and down in turns is made up: which thread gets the next one is chance. A spool often comes off in two halves, and here it stays whole. The DNA is wound on spools by a rule and not by forces. Left out are the protein that puts the clamps on, the one that joins the pieces, those that untwist the DNA ahead, and the ones that look for mistakes. The new DNA is not marked in life; the pink was put there for you.',
   },
+  apoptosome: {
+    intro: [
+      'Cells that are damaged, or no longer needed, take themselves apart. It is called [[apoptosis]], and it happens in you all the time. This is the machine that gives the order.',
+      'At the bottom is the edge of a [[mitochondrion]]. A small red [[protein]] works there, cytochrome c. It carries electrons, as in “The fold of a mitochondrion”. As long as it stays inside, all is well.',
+      'When the outer skin gets holes, it leaks out. In the rest of the cell folded arms are waiting for just this. Each catches one red protein, unfolds, and joins with six others into a wheel.',
+      'The wheel cuts nothing itself. It holds the starters close to each other, and that is what makes them work. They wake the executioners, the same ones that a killer cell wakes from outside in “A killer cell at work”.',
+    ],
+    look: [
+      ['cytc', 'Red. Many are still between the two skins, and one sits at the end of each arm.'],
+      ['apaf', 'Blue. Two finished wheels are behind, and one of them shows its other face.'],
+      ['caspase9', 'Orange, on the hub. The bright pair is awake.'],
+      ['caspase', 'White while asleep, and yellow when awake.'],
+    ],
+    honest:
+      'The arms are measured, both folded and in the wheel. The way from one to the other is not: three stiff pieces are turned about their joints here. That the arms join one by one, in this order, is made up, and so is the timing: a real cell takes about five minutes to let out its cytochrome c. The folded arm is that of a mouse. The holes are far too small: the rings of the proteins that make them, Bax and Bak, are often some 400 nm wide, and they are left out here. So is the energy carrier that each arm needs. Where the working halves of the starters are is a guess, since they hang on loose threads and hardly show up in the measurements. Three are drawn; a wheel holds three to five. Everything has been moved close together, and three wheels in so small a place would be rare.',
+  },
+  carboxysome: {
+    intro: [
+      'This box is a carboxysome. It has twenty flat faces and twelve corners, and nothing in it is a [[membrane]]: the wall is made of [[protein]] only. A piece is cut out at the front, so that you can look in.',
+      'It is there because of rubisco, the [[enzyme]] that takes carbon dioxide out of the air. Rubisco is slow, and it often takes oxygen by mistake. So the bacterium packs hundreds of them into a box, and fills the box with carbon dioxide.',
+      'The gas itself would leak out of the cell. So it is brought in as bicarbonate, which can’t pass a membrane by itself, and is only turned back into gas inside of the box. There rubisco is waiting on all sides.',
+      'The bacterium shown here lives on sulphur and needs no light. Cyanobacteria, which live on light in lakes and oceans, use the same trick. They do about a tenth of all photosynthesis on Earth.',
+    ],
+    look: [
+      ['boxPlate', 'Blue. A whole box of this size has 990 of them, all alike.'],
+      ['boxCorner', 'Gold, and only at the corners. They have five sides instead of six.'],
+      ['boxRubisco', 'Pink. In the middle they stand in rows that wind around each other.'],
+      ['boxAnhydrase', 'Green, on the inside of the wall.'],
+      ['ribosome70', 'Outside. The box is about six times as wide.'],
+    ],
+    honest:
+      'The plates, the corners, rubisco and the green machines are measured structures of this species. How the plates tile was measured in small boxes and carried over to a large one. Real boxes differ in size, and few are as regular. Rubiscos were counted in real ones: 274 on average, but anything from 200 to 350 is common, and in most the rows are shorter or missing. One green machine in the middle of each face is a guess that fits their number and where they seem to bind. The threads that hold rubisco at the wall have no fixed shape, so theirs is made up. Small molecules are drawn about ten times too large, and could never fit through the holes like this. That they go through these holes was worked out on computers and not seen, and in one such study the gas got through nearly as easily as bicarbonate. How the box keeps it in is still discussed. The crowd outside is that of another bacterium, E. coli.',
+  },
   killer: {
     intro: [
       'Some of your white blood cells kill. They go from cell to cell and feel what each one holds out: small pieces of the [[protein|proteins]] it is making. If a piece comes from a [[virus]], the cell can’t be saved, and must die before the virus gets out.',
@@ -453,6 +528,24 @@ const TEXTS: Readonly<Record<string, SceneText>> = {
     ],
     honest:
       'The place is drawn much too narrow. In truth the ring of grips is some ten micrometres around, the bags are three to ten times as wide, and only a few of them open. The order is the real one, but the times are not: the cell mends each hole within about a minute, and takes hours to die. The parts were put where they fit into the picture. The holes are drawn as complete rings of 22; many real ones are larger, smaller or only an arc. Left out are the second hand of the killer that holds the holder, the sugar-coated web that packs the poison, the motors that bring the bags, and what keeps the killer itself from harm. It was long thought that the granzyme goes in by another way, through bubbles; now most think it is through these holes.',
+  },
+  punch: {
+    intro: [
+      'Your blood is full of [[protein|proteins]] that do nothing until they meet a germ. Some thirty of them work together. They are called complement, and here you see how they end: with holes in the skin of a bacterium.',
+      'It begins with a mark. [[antibody|Antibodies]] hold on to the bacterium, and where several sit side by side, a protein called C1 lands on their feet. That sets off [[enzyme|enzymes]], and those cover the place with white tags.',
+      'At the tags, a ring begins. Its first parts reach into the outer [[membrane]]. Then C9 joins, eighteen times. Each one drifts in from the blood, unfolds, and goes straight down. There is no ring that waits on top.',
+      'The killer cell does it the other way round: there, a whole ring forms first and then goes down at once. The two proteins are relatives. Both make a hole, one from your blood and the other from your cells.',
+    ],
+    look: [
+      ['c9', 'The ring in front is cut in half. Another one is still an arc.'],
+      ['c5b6', 'Its tall part stands up at one side of every ring.'],
+      ['c3b', 'White, all over the skin. White blood cells also feel for these tags.'],
+      ['c1', 'Like a bunch of six flowers, upside down.'],
+      ['mbp', 'Orange, between the two skins, until there is a hole.'],
+      ['wall', 'The net below the outer skin. It stays whole.'],
+    ],
+    honest:
+      'The hole goes through the outer skin only, and it does not kill by itself. In one study, bacteria with tens to hundreds of rings on each square micrometre were still alive. They died after tens of minutes, when the outer skin tore and the cell swelled. The film stops long before that. It is also much too fast: on a test membrane it took about fifteen minutes until a first C9 went in, and about two more for the other seventeen. A space as small as this holds only one or two C9 at a time, and all that are needed were put here together. Many bacteria wear long sugar chains that keep the ring from closing. This one is a laboratory strain without them. Left out are the enzymes that make the tags and cut the first part of the ring, the small pieces that call for help, and the guard called CD59, which stops these rings on your own cells. No structure of the whole C1 was used: its heads are real, and the rest was drawn by hand, as was the way in which six antibodies stand together. C7 is drawn in the shape it has in the ring from the start. Free C9 is that of a mouse. How each part unfolds has not been seen, so it changes at once. Where everything sits was made up, and the skin has far fewer porins than a real one.',
   },
   synapse: {
     intro: [
@@ -640,6 +733,24 @@ const TEXTS: Readonly<Record<string, SceneText>> = {
     honest:
       'The knot, one link of a spring, the anchors and the gates are measured structures. The path of each spring follows a model of spectrin at rest. Real nets are less even: some knots have five springs or seven, and springs often run side by side. How high the net lies above the skin is a rough choice. The skin has about a hundred kinds of protein, and four are shown.',
   },
+  misfolded: {
+    intro: [
+      'A [[protein]] is a chain that usually folds into one shape, or stays loose. In some illnesses one kind of protein stacks up into long fibres instead. Here are four of them side by side, all at the same scale.',
+      'In Alzheimer’s, Parkinson’s and prion disease the chain is pressed flat. Each [[molecule]] lies on the one before, like a sheet of paper on a pile, and the end of the pile is a mould for the next. The tau, amyloid-β and α-synuclein fibres shown here were taken from the brains of people who had died with these illnesses.',
+      'Sickle cell disease is different. One [[amino-acid|amino acid]] in haemoglobin is changed, and this makes a sticky spot. Without oxygen, the haemoglobins hang together in ropes that bend [[cell|cells]] out of shape. When oxygen comes back, the ropes fall apart.',
+      'Knowing these shapes helps in the search for medicines, and for ways to see such fibres in a living brain.',
+    ],
+    look: [
+      ['tau', 'Orange, inside the nerve cell. The pale ones are still loose.'],
+      ['amyloidBeta', 'Lime, outside the cell. A much shorter chain.'],
+      ['synuclein', 'Turquoise. Its fibre is a single stack.'],
+      ['prion', 'Pink. Watch the blue, healthy form being laid into it.'],
+      ['sickleHaemoglobin', 'Red. The fibre is a rope of fourteen strands.'],
+      ['oxygen', 'Comes in at the end, and undoes the red rope.'],
+    ],
+    honest:
+      'In Alzheimer’s and Parkinson’s disease it is not settled how far the fibres cause the illness, and how far they follow from it. Real fibres are far longer. Only the part that is folded in them was measured: tau and α-synuclein are longer chains, and their loose ends, which stand out like fur, are left out, also on the loose molecules. How a molecule finds its place and is laid down was made up, and so was the end at which the fibres grow. In a brain this takes a very long time: the amount of clumped tau there doubles in about five years. Most fibres of α-synuclein that were seen were not twisted; the twisted ones are those that could be measured. The prion fibre and the healthy form are from mice. The sugars on them, and the anchor that holds the healthy form to the cell, are left out. No structure shows a whole fibre of haemoglobin. This one was put together from the pair of strands in a crystal, after a drawing of where the strands lie. How high the strands stand against each other, and which of them point down, was worked out or guessed here. Oxygen is drawn several times too large and is much too rare. There are fewer other molecules around the fibres than in a cell, and the space outside the cells, which is left empty here, is in truth full of sugars and proteins.',
+  },
   pdh: {
     intro: [
       'This is pyruvate dehydrogenase, inside a [[mitochondrion]]. It links the two halves of your sugar burning: what is left of sugar goes in, and fuel for the citric acid cycle comes out.',
@@ -703,6 +814,46 @@ const TEXTS: Readonly<Record<string, SceneText>> = {
     ],
     honest:
       'In life this takes seconds to minutes, and thousands of rods. Here each one goes straight to its place, on a way that was made up. The rods are stiff here, while real ones bend. The steps along a strand and the 13 nanometres between pairs were measured, but how the pairs are turned was not. Covers, knobs and ties are drawn by hand and larger than they are, and only two of the four covers are shown. Fibres in real clots are mostly thicker, and blood cells and platelets, which start most clots, are left out.',
+  },
+  ldl: {
+    intro: [
+      'Fat and water don’t mix, so your blood carries cholesterol in little balls. They are called LDL. Each is about as wide as a [[ribosome]] and holds some 1,600 molecules of cholesterol, with a single enormous [[protein]] around it like a belt.',
+      'Every cell needs some cholesterol for its [[membrane|membranes]]. The liver takes most of the balls out of the blood. On the skin of its cells stand receptors, drawn here as hands. One hand makes the round trip in about ten minutes, and does so hundreds of times in its life of about a day.',
+      'What ends that life early is a small protein called PCSK9. A hand that carries it is not sent back up but broken down. People who are born with a PCSK9 that works too well have fewer hands, and far too much cholesterol in their blood.',
+      'This is where some medicines step in: [[antibody|antibodies]] that catch PCSK9. In studies they lowered LDL by half or a little more.',
+    ],
+    look: [
+      [
+        'ldlBelt',
+        'Orange. It is one of the largest proteins you have: one chain of 4,536 amino acids.',
+      ],
+      ['ldlFat', 'Yellow. The ball at the front left is cut in half, to show the oil inside.'],
+      [
+        'ldlHand',
+        'Turquoise. Watch one of them fold up in the bubble, and the other stay stretched.',
+      ],
+      ['pcsk9', 'Pink, and small. There are only three here, and one is enough to end a hand.'],
+      ['clathrin', 'Blue. A cage that builds itself, and falls apart once the bubble is free.'],
+    ],
+    honest:
+      'The belt, the hand and PCSK9 are measured structures, and so is how they hold on to each other. The fat was in none of them, so it is made to fit into the belt. The stalk of the hand, and a piece in its middle, are drawn by hand. In the measurement two hands held two balls together, and that one hand uses both places on the same ball is a guess. The outer fingers of the hand with PCSK9 were missing, and are lent from the other. How the hand gets from stretched to folded is not known, so it simply changes. The way in, the letting go and the breaking down happen in different places in a real cell, and take minutes to hours. Here they share one bubble and forty seconds. How bubbles split and join is only hinted at, and what pinches the neck is left out. A real bubble carries many kinds of cargo, and hands stand much farther apart. The antibody is a common one from a mouse, put where a real one was seen to hold PCSK9. This is not advice about health: ask a doctor about that.',
+  },
+  crispr: {
+    intro: [
+      'Bacteria catch viruses too, and some of them keep a memory of it. They cut a short piece out of the [[dna|DNA]] of a [[phage|virus]] and store it among their own [[gene|genes]]. This store is called CRISPR.',
+      'From each stored piece the [[cell]] makes a copy in [[rna|RNA]], the guide. A [[protein]] called Cas9 takes it and searches with it. DNA with the same twenty letters must come from a virus that was here before.',
+      'It does not read all of the DNA. It feels for three letters, a kind of password, and only beside those does it open the [[double-helix|double helix]] and compare. If all fits, it cuts both strands.',
+      'In 2012 it was shown that a guide can be written by hand. Since then people have used Cas9 to cut DNA at a place of their choice, also in plants, animals and human cells. The cell mends the cut, and in doing so a gene can be switched off or changed.',
+    ],
+    look: [
+      ['cas9', 'The one in front finds its place. Three more are still searching.'],
+      ['guideRna', 'Red. Its first twenty letters do the comparing, and the rest is a handle.'],
+      ['virusDna', 'Yellow, with the passwords that are tried in green.'],
+      ['memoryMaker', 'Cuts pieces out of new viruses and stores them.'],
+      ['dna', 'The bacterium’s own DNA, behind.'],
+    ],
+    honest:
+      'One Cas9 needs about six hours to find a single place in the DNA of a bacterium, and holds on to each wrong one for less than a thirtieth of a second. This was measured with one that can’t cut. Here it takes seconds and three tries. A few balls of the Cas9 in front were left out, so that you can look in at the guide. The six shapes of Cas9 are separate structures, frozen in place. It changes from one to the next at once, because nobody has filmed the ways in between. While it is not on DNA it is probably more open than drawn: that shape is known only in part. The course of the DNA outside of Cas9, the loop of the pushed-aside strand, the loose half of the guide, the wrong places and the way in which it all ends were made up. Passwords are much more common than shown: there is one about every nine letters. Cas9 and its guide come from Streptococcus, the memory keeper and the crowd from E. coli. In life the guide is made of two pieces of RNA; this is the joined one from the laboratory. The enzymes that eat the cut DNA are left out, and the crowd has been thinned out.',
   },
 };
 

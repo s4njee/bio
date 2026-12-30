@@ -15,9 +15,12 @@ describe('a link', () => {
     const settings: Settings = {
       ...bacterium,
       crowding: 0.35,
-      style: 'painting',
+      style: 'microscope',
       outlines: false,
       shadows: false,
+      lamp: true,
+      daylight: 0.6,
+      lens: true,
       cut: 0.4,
       clear: 0.25,
       focus: 'ribosome70',
@@ -25,6 +28,14 @@ describe('a link', () => {
     };
     const view = { rotation: [0, 0.6, 0, 0.8], offset: [1.5, -2, 10], height: 80 } as const;
     expect(readLink(writeLink(settings, view))).toEqual({ settings, view });
+  });
+
+  it('keeps the lamp and the lens off, which are on at first', () => {
+    const settings: Settings = { ...bacterium, lamp: false, lens: false };
+    expect(writeLink(settings, null)).toBe('#/bacterium?lamp=off&lens=off');
+    expect(readLink('#/bacterium?lamp=off&lens=off')?.settings).toEqual(settings);
+    // Links from when they were off at first say “on”.
+    expect(readLink('#/bacterium?lamp=on&lens=on')?.settings).toEqual(bacterium);
   });
 
   it('leaves out what makes no sense', () => {

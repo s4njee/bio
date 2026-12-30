@@ -232,6 +232,18 @@ export const GLOSSARY: readonly Entry[] = [
     more: 'It grows and shrinks at its ends within seconds. When a cell divides, tubes like this pull the [[dna|DNA]] apart.',
   },
   {
+    id: 'tubulin',
+    word: 'Tubulin',
+    short: 'The protein that microtubules are made of. It comes in pairs.',
+    more: 'Pairs join on to the end of a [[microtubule]] and fall off again. Two kinds, alpha and beta, make up each pair. A third kind, gamma, sits in the rings from which tubes grow.',
+  },
+  {
+    id: 'centriole',
+    word: 'Centriole',
+    short: 'A small barrel of nine blades, about 230 nm wide.',
+    more: 'Most of your cells have two. With the cloud of proteins around them they are the place that most [[microtubule|microtubules]] of many cells grow from. Each gets one new one at its side before the cell divides.',
+  },
+  {
     id: 'actin',
     word: 'Actin',
     short: 'A protein that forms thin fibres. They give a cell its shape and its pull.',
@@ -320,6 +332,12 @@ export const GLOSSARY: readonly Entry[] = [
     word: 'Phage',
     short: 'A virus that attacks bacteria.',
     more: 'In full it is called a bacteriophage, an eater of bacteria. Each kind is choosy about its victim, which is why doctors try phages against bacteria that no medicine can kill. Like any [[virus]] it needs the machines of a [[cell]] to copy itself.',
+  },
+  {
+    id: 'apoptosis',
+    word: 'Apoptosis',
+    short: 'The orderly death of a [[cell]] that takes itself apart.',
+    more: 'It happens in you all the time, to cells that are damaged, old or no longer needed. The cell cuts up its own [[protein|proteins]] and [[dna|DNA]] and packs itself into small parcels, which its neighbours eat. Nothing spills out. Cells that no longer can do this may grow into cancer.',
   },
 ];
 

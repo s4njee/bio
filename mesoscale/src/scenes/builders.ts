@@ -1,11 +1,16 @@
 import type { Structures } from '../molecules/shapes';
+import { apoptosome } from './apoptosome';
 import { bud } from './bud';
 import type { Built } from './build';
+import { carboxysome } from './carboxysome';
 import { cells } from './cells';
+import { centriole } from './centriole';
 import { cilium } from './cilium';
 import { clot } from './clot';
 import { crawl } from './crawl';
+import { crispr } from './crispr';
 import { defence } from './defence';
+import { engines } from './engines';
 import { EXPRESSION_SCENE, ribosomes } from './expression';
 import { fat } from './fat';
 import { muscle } from './muscle';
@@ -14,10 +19,13 @@ import { pdh } from './pdh';
 import { phage } from './phage';
 import { bacterium, crista, envelope, gene, nucleus, tracks } from './places';
 import { factory } from './factory';
+import { misfolded } from './misfolded';
 import { motor } from './motor';
 import { fork } from './fork';
+import { ldl } from './ldl';
 import { killer } from './killer';
 import { pull } from './pull';
+import { punch } from './punch';
 import { redcell } from './redcell';
 import { resistance } from './resistance';
 import { rod } from './rod';
@@ -37,6 +45,7 @@ export const BUILDERS: Readonly<Record<string, Build>> = {
   envelope,
   motor,
   walls,
+  carboxysome,
   resistance,
   gene,
   [EXPRESSION_SCENE]: ribosomes,
@@ -44,6 +53,8 @@ export const BUILDERS: Readonly<Record<string, Build>> = {
   crista,
   chloroplast,
   tracks,
+  engines,
+  centriole,
   crawl,
   pull,
   synapse,
@@ -54,16 +65,21 @@ export const BUILDERS: Readonly<Record<string, Build>> = {
   vaccine,
   defence,
   killer,
+  punch,
+  apoptosome,
   muscle,
   cilium,
   phage,
   rod,
   bud,
+  ldl,
   redcell,
+  misfolded,
   pdh,
   fat,
   shredder,
   clot,
+  crispr,
 };
 
 export function buildScene(id: string, structures: Structures, seed: number): Built {

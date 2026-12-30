@@ -39,14 +39,22 @@ export interface GroupLook {
   /** Sixteen, one for each part. */
   readonly colors: readonly Rgb[];
   readonly shown: 'yes' | 'faint' | 'no';
+  /** Keeps its colours in a style that would give it others. */
+  readonly own?: boolean;
 }
 
-export type Style = 'dark' | 'painting' | 'grey' | 'neon';
+export type Style = 'dark' | 'painting' | 'grey' | 'neon' | 'microscope' | 'depth';
 
 export interface Look {
   readonly style: Style;
   readonly outlines: boolean;
   readonly shadows: boolean;
+  /** A warm lamp at the upper left, in place of even light. */
+  readonly lamp: boolean;
+  /** The colour of its light, from 0 (a candle) to 1 (the day). */
+  readonly daylight: number;
+  /** Sharp only as far away as the middle of the picture, or as the copy that is marked. */
+  readonly lens: boolean;
   readonly background: Rgb;
   /** Where the front is cut away, from 0 (all) to 1 (nothing). */
   readonly cut: number;

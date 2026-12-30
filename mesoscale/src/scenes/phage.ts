@@ -173,7 +173,10 @@ export function phage(structures: Structures, seed: number): Built {
       sites.push(at);
       made++;
       const q = spin();
-      builder.add(id, at, upsideDown ? [q[3], 0, -q[1], 0] : q, { membrane: true });
+      // Gates near the cut, which is through the middle, stand right at it, to be seen.
+      const isShown = id === 'ompf' && at[2] > -8 && at[2] < 0;
+      const place: V3 = isShown ? [at[0], y, -1.5] : at;
+      builder.add(id, place, upsideDown ? [q[3], 0, -q[1], 0] : q, { membrane: true });
     }
   };
   put('ompf', OUTER, 95, 11);

@@ -7,6 +7,7 @@ import bacterium from './pictures/bacterium.webp';
 import slice from './pictures/slice.webp';
 import cells from './pictures/cells.webp';
 import chloroplast from './pictures/chloroplast.webp';
+import crispr from './pictures/crispr.webp';
 import crista from './pictures/crista.webp';
 import envelope from './pictures/envelope.webp';
 import walls from './pictures/walls.webp';
@@ -24,14 +25,21 @@ import cilium from './pictures/cilium.webp';
 import phage from './pictures/phage.webp';
 import rod from './pictures/rod.webp';
 import bud from './pictures/bud.webp';
+import ldl from './pictures/ldl.webp';
 import redcell from './pictures/redcell.webp';
 import crawl from './pictures/crawl.webp';
 import pull from './pictures/pull.webp';
 import factory from './pictures/factory.webp';
+import misfolded from './pictures/misfolded.webp';
 import motor from './pictures/motor.webp';
 import fork from './pictures/fork.webp';
 import killer from './pictures/killer.webp';
+import punch from './pictures/punch.webp';
+import apoptosome from './pictures/apoptosome.webp';
+import carboxysome from './pictures/carboxysome.webp';
 import tracks from './pictures/tracks.webp';
+import engines from './pictures/engines.webp';
+import centriole from './pictures/centriole.webp';
 import pdh from './pictures/pdh.webp';
 import fat from './pictures/fat.webp';
 import shredder from './pictures/shredder.webp';
@@ -44,6 +52,7 @@ const PICTURES: Readonly<Record<string, string>> = {
   cells,
   envelope,
   walls,
+  carboxysome,
   resistance,
   gene,
   ribosomes,
@@ -51,12 +60,16 @@ const PICTURES: Readonly<Record<string, string>> = {
   crista,
   chloroplast,
   tracks,
+  engines,
+  centriole,
   crawl,
   pull,
   factory,
   motor,
   fork,
   killer,
+  punch,
+  apoptosome,
   synapse,
   nucleus,
   virus,
@@ -68,10 +81,13 @@ const PICTURES: Readonly<Record<string, string>> = {
   rod,
   bud,
   redcell,
+  ldl,
+  misfolded,
   pdh,
   fat,
   shredder,
   clot,
+  crispr,
 };
 
 /** What people see first. No word on it needs to be explained. */

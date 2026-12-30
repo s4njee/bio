@@ -712,6 +712,11 @@ select {
   text-align: right;
 }
 
+/* Room for the longest name, so that the slider keeps its length while it is moved. */
+.named-slider .number {
+  min-width: 76px;
+}
+
 .facts {
   display: grid;
   gap: 2px;
@@ -1055,8 +1060,25 @@ input[type='range'] {
 /* Phones: the panel is a sheet under the view, and the sites are a drawer. */
 
 .phone-only,
-.options .phone-only {
+.options .phone-only,
+.options .menu-styles {
   display: none;
+}
+
+/* The styles need more room than the bar has, so they go into the menu. */
+@media (max-width: 940px) {
+  .toolbar-styles {
+    display: none;
+  }
+
+  .options .menu-styles {
+    display: grid;
+  }
+
+  .menu-styles .segmented {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 @media (max-width: 767px) {

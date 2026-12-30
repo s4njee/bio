@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { GLOSSARY } from '../../src/learn/glossary';
 import { TOUR } from '../../src/learn/tour';
+import { MOLECULE_TEXTS } from '../../src/molecules/molecule-texts';
 import { MOLECULES } from '../../src/molecules/molecules';
 import { readShapes } from '../../src/molecules/shapes';
 import { countsOf } from '../../src/scenes/build';
@@ -12,7 +13,7 @@ import { buildScene } from '../../src/scenes/builders';
 const ids = new Set(GLOSSARY.map(({ id }) => id));
 const texts = [
   ...GLOSSARY.map(({ id, more }) => [`word ${id}`, more]),
-  ...[...MOLECULES.values()].map(({ id, text }) => [`molecule ${id}`, text]),
+  ...Object.entries(MOLECULE_TEXTS).map(([id, { text }]) => [`molecule ${id}`, text]),
   ...SCENES.flatMap(({ id }) => textOf(id).intro.map((text) => [`place ${id}`, text])),
   ...TOUR.flatMap(({ title, text }) => text.map((one) => [`tour ${title}`, one])),
 ] as [string, string][];
@@ -25,6 +26,10 @@ describe('texts', () => {
         .map(([, id]) => `${where}: ${id}`),
     );
     expect(missing).toEqual([]);
+  });
+
+  it('are there for every molecule, and for nothing else', () => {
+    expect(Object.keys(MOLECULE_TEXTS).toSorted()).toEqual([...MOLECULES.keys()].toSorted());
   });
 
   it('explain each word once', () => {

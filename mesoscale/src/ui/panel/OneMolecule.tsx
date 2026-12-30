@@ -1,4 +1,5 @@
 import { createMemo, Show } from 'solid-js';
+import { moleculeText } from '../../molecules/molecule-texts';
 import { molecule } from '../../molecules/molecules';
 import type { SceneSpec } from '../../scenes';
 import { driftIn } from '../../sim/water';
@@ -38,6 +39,7 @@ export function OneMolecule(props: { scene: SceneSpec }) {
 function Card(props: { id: string; isOne: boolean }) {
   const app = useApp();
   const one = () => molecule(props.id);
+  const words = () => moleculeText(props.id);
   const group = createMemo(() => app.stage()?.groups.find(({ molecule: id }) => id === props.id));
   const facts = createMemo(() => app.stage()?.facts[group()?.shape ?? '']);
   const count = createMemo(() => {
@@ -45,7 +47,7 @@ function Card(props: { id: string; isOne: boolean }) {
     return stage ? countsIn(stage, app.settings().crowding).get(props.id) : undefined;
   });
   const mass = () => one().mass ?? facts()?.mass;
-  const entry = () => facts()?.entry ?? /PDB (\w{4})/.exec(one().shape)?.[1];
+  const entry = () => facts()?.entry ?? /PDB (\w{4})/.exec(words().shape)?.[1];
   const swims = () => count()?.swims ?? false;
   const wide = () => (facts() ? 2 * facts()!.drift : 0);
   const isOnly = () => app.settings().focus === props.id;
@@ -60,7 +62,7 @@ function Card(props: { id: string; isOne: boolean }) {
         </h2>
         <p class="faint">{one().kind}</p>
         <p>
-          <Text text={one().text} />
+          <Text text={words().text} />
         </p>
         <Show when={props.isOne && swims()}>
           <p>
@@ -127,9 +129,9 @@ function Card(props: { id: string; isOne: boolean }) {
       </section>
       <section>
         <h3>How we know</h3>
-        <p>Shape: {one().shape.replace(/\.$/, '')}.</p>
-        <Show when={one().number}>
-          <p>Number: {one().number}</p>
+        <p>Shape: {words().shape.replace(/\.$/, '')}.</p>
+        <Show when={words().number}>
+          <p>Number: {words().number}</p>
         </Show>
         <Show when={entry()}>
           {(id) => (

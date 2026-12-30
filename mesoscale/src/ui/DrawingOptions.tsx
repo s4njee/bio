@@ -1,6 +1,6 @@
-import { For } from 'solid-js';
+import { For, Show } from 'solid-js';
 import { useApp } from '../state/app';
-import { STYLES } from '../state/record';
+import { lightName, STYLES } from '../state/record';
 import { percent } from '../util/text';
 import { SegmentedControl } from './primitives/SegmentedControl';
 import { Toggle } from './primitives/Toggle';
@@ -10,7 +10,7 @@ export function DrawingOptions() {
   const app = useApp();
   return (
     <div class="options">
-      <fieldset class="phone-only">
+      <fieldset class="menu-styles">
         <legend>Style</legend>
         <SegmentedControl
           label="Style"
@@ -50,6 +50,33 @@ export function DrawingOptions() {
           on={app.settings().shadows}
           onChange={(shadows) => app.change({ shadows }, 'shadows')}
         />
+      </fieldset>
+      <fieldset>
+        <legend>Light and lens</legend>
+        <Toggle
+          label="Lamp"
+          on={app.settings().lamp}
+          onChange={(lamp) => app.change({ lamp }, 'lamp')}
+        />
+        <Show when={app.settings().lamp}>
+          <div class="named-slider">
+            <Slider
+              label="Light"
+              value={app.settings().daylight}
+              text={lightName(app.settings().daylight)}
+              onInput={(daylight) => app.change({ daylight }, 'light of the lamp', 'daylight')}
+            />
+          </div>
+        </Show>
+        <p class="faint">Light from the upper left, with shadows.</p>
+        <Toggle
+          label="Close-up lens"
+          on={app.settings().lens}
+          onChange={(lens) => app.change({ lens }, 'close-up lens')}
+        />
+        <p class="faint">
+          Blurs what is nearer or farther than the middle. Click a molecule to make it sharp.
+        </p>
       </fieldset>
     </div>
   );

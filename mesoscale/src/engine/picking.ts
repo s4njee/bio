@@ -19,7 +19,10 @@ export function rayFor(view: View, x: number, y: number): Ray {
 }
 
 /** The first copy that a ray meets. */
-export function pick(
+export const pick = (...given: Parameters<typeof meet>): Hit | null => meet(...given)?.hit ?? null;
+
+/** The first copy that a ray meets, and how far away it is. */
+export function meet(
   groups: readonly Group[],
   isShown: (group: Group) => boolean,
   ray: Ray,
@@ -27,7 +30,7 @@ export function pick(
   cut: number,
   /** What of the crowd is left out. */
   isCleared: (x: number, y: number, z: number) => boolean,
-): Hit | null {
+): { readonly hit: Hit; readonly distance: number } | null {
   const [ox, oy, oz] = ray.origin;
   const [dx, dy, dz] = ray.direction;
   let nearest = Infinity;
@@ -72,7 +75,7 @@ export function pick(
       }
     }
   }
-  return found;
+  return found && { hit: found, distance: nearest };
 }
 
 /** Things this large are cut through, and smaller ones are left whole or left out. */

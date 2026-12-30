@@ -103,14 +103,16 @@ export function walls(structures: Structures, seed: number): Built {
   const spin = () => about([0, 1, 0], 2 * Math.PI * random());
 
   // ── What sits in the membranes ────────────────────────────────────────────
+  // Every second one stands at the front, where the cut shows it.
+  const front = DEEP / 2 - 1.5;
   for (const [x, z] of [
-    [-41, 8],
+    [-41, front],
     [-28, -9],
-    [-12, 6],
+    [-12, front],
     [3, -10],
-    [17, 9],
+    [17, front],
     [30, -7],
-    [41, 8],
+    [41, front],
   ] as const) {
     builder.add('ompf', [x - MIDDLE, OUTER, z], spin(), { membrane: true });
   }

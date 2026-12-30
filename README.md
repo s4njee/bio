@@ -29,7 +29,7 @@ which.
 | | What it is | Live | Source |
 |---|---|---|---|
 | **Heme** | A protein viewer with PyMOL's command language, selections, structure analysis and figure export. Takes a student from "I have a PDB ID" to a figure for a lab report. | [heme-3mu.pages.dev](https://heme-3mu.pages.dev) | [`heme/`](heme) (submodule → [s4njee/heme](https://github.com/s4njee/heme)) |
-| **Mesoscale** | Twenty-nine places inside cells and four biochemical reactions, drawn at true scale and true crowding, most of them moving. | [mesoscale.mk7s.dev](https://mesoscale.mk7s.dev) | [`mesoscale/`](mesoscale) |
+| **Mesoscale** | Thirty-six places inside cells and five biochemical reactions, drawn at true scale and true crowding, most of them moving. | [mesoscale.mk7s.dev](https://mesoscale.mk7s.dev) | [`mesoscale/`](mesoscale) |
 | **Tomo** | A torso, a brain and its arteries, one person’s nerve fibres, a spine, its nerve roots and two pairs of lungs from real CT and MRI scans, to peel, pull apart and cut. | [scans.mk7s.dev](https://scans.mk7s.dev) | [`tomo/`](tomo) |
 
 ### Heme
@@ -99,7 +99,7 @@ None of the projects invents the shapes it shows. They are built from public dat
 names its sources:
 
 - **[RCSB Protein Data Bank](https://www.rcsb.org)** — structures are released into the public
-  domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). `public/shapes.json`
+  domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). `src/molecules/shapes.json`
   in Mesoscale holds shapes worked out from PDB entries; each is credited on the card of its
   molecule.
 - **[EMDB](https://www.ebi.ac.uk/emdb/)** — electron microscopy maps, for the shapes that have no

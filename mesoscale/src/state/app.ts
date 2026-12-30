@@ -615,7 +615,7 @@ export function createApp() {
 
   const draw = () => {
     if (!engine || !current) return;
-    const { style, outlines, shadows, cut, clear, focus, hidden } = now;
+    const { style, outlines, shadows, lamp, daylight, lens, cut, clear, focus, hidden } = now;
     const looks = looksFor(
       current.groups.map(({ key, molecule, shape }) => ({
         key,
@@ -630,9 +630,23 @@ export function createApp() {
     const bright = toRgb(
       style === 'painting' ? '#b3261e' : style === 'grey' ? '#c0392b' : '#fff3d0',
     );
-    looks.set(TRACE_KEY, { colors: Array.from({ length: 16 }, () => bright), shown: 'yes' });
+    looks.set(TRACE_KEY, {
+      colors: Array.from({ length: 16 }, () => bright),
+      shown: 'yes',
+      own: true,
+    });
     engine.setLooks(looks);
-    engine.setLook({ style, outlines, shadows, cut, clear, background: toRgb(GROUNDS[style]) });
+    engine.setLook({
+      style,
+      outlines,
+      shadows,
+      lamp,
+      daylight,
+      lens,
+      cut,
+      clear,
+      background: toRgb(GROUNDS[style]),
+    });
   };
 
   // ── Changing something ───────────────────────────────────────────────────

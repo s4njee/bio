@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { readShapes } from '../../src/molecules/shapes';
+import { moleculeText } from '../../src/molecules/molecule-texts';
 import { molecule } from '../../src/molecules/molecules';
 import { countsOf } from '../../src/scenes/build';
 import { SCENES } from '../../src/scenes';
@@ -21,7 +22,10 @@ describe.each(SCENES.map((scene) => [scene.id, scene] as const))('%s', (_id, sce
   });
 
   it('only has molecules that are described', () => {
-    for (const id of counts.keys()) expect(molecule(id).text).not.toBe('');
+    for (const id of counts.keys()) {
+      expect(molecule(id).name).not.toBe('');
+      expect(moleculeText(id).text).not.toBe('');
+    }
   });
 
   it('places every molecule, without deep overlaps', () => {

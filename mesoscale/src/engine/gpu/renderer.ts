@@ -1,9 +1,19 @@
-import { about, clearAt, cutAt, invert, mix, multiply, rotate, seenFrom } from '../camera';
+import {
+  about,
+  clearAt,
+  cutAt,
+  DISTANCE,
+  invert,
+  mix,
+  multiply,
+  rotate,
+  seenFrom,
+} from '../camera';
 import { listen } from '../controls';
-import { pick, rayFor } from '../picking';
+import { meet, pick, rayFor } from '../picking';
 import type { Card, Engine, EngineEvents, GroupLook, Hit, Look, Scene, View } from '../types';
 import { openDevice } from './device';
-import { FRAMES, type Moment, Pane } from './pane';
+import { FRAMES, lampOf, type Moment, Pane } from './pane';
 import { createPipelines, type Pipelines } from './pipelines';
 import { Store } from './store';
 
@@ -20,6 +30,8 @@ export async function createRenderer(
 const DENSITIES = [0.6, 0.8, 1, 1.4, 2];
 /** How long after the last movement the picture gets its full number of pixels, in milliseconds. */
 const REST = 180;
+/** Where the lens looks for what is in the middle of the picture, in halves of its height. */
+const MIDDLE = [-0.12, 0, 0.12].flatMap((x) => [-0.12, 0, 0.12].map((y) => [x, y] as const));
 
 class Renderer implements Engine {
   frameTime = 16;
@@ -37,6 +49,9 @@ class Renderer implements Engine {
     style: 'dark',
     outlines: true,
     shadows: true,
+    lamp: false,
+    daylight: 0,
+    lens: false,
     background: [0, 0, 0],
     cut: 1,
     clear: 0,
@@ -56,6 +71,13 @@ class Renderer implements Engine {
   private density = 3;
   private densest = DENSITIES.length - 1;
   private goodSince = 0;
+  /** How far behind the middle of the picture things are sharp. It glides to where it should be. */
+  private focus = 0;
+  /** How far away what stands in the middle is, at each of the places in MIDDLE. */
+  private seen: (number | null)[] = [];
+  /** How many of those were looked at since something changed. */
+  private looked = 0;
+  private turnOf = 0;
 
   constructor(
     private readonly host: HTMLElement,
@@ -116,6 +138,7 @@ class Renderer implements Engine {
     if (this.lost) return;
     this.marked = null;
     this.store.setScene(scene);
+    this.seen = [];
     this.refresh();
   }
 
@@ -240,7 +263,7 @@ class Renderer implements Engine {
       const ratio = Math.max(1, height / Math.max(1, this.height));
       for (let i = 0; i < FRAMES; i++) {
         const encoder = this.device.createCommandEncoder();
-        pane.draw(encoder, this.moment(ratio), width, height);
+        pane.draw(encoder, this.moment(ratio, false), width, height);
         this.device.queue.submit([encoder.finish()]);
       }
       const encoder = this.device.createCommandEncoder();
@@ -344,6 +367,7 @@ class Renderer implements Engine {
   /** Start the picture again, because something in it changed. */
   private refresh(): void {
     this.pane.frames = 0;
+    this.looked = 0;
     this.schedule();
   }
 
@@ -374,8 +398,10 @@ class Renderer implements Engine {
       this.pane.frames = 0;
       this.events.onView?.(this.view);
     }
+    const isFocusing = this.refocus(passed);
     const moving = this.running || now - this.movedAt < REST;
-    if (moving && passed > 0 && passed < 250) this.adapt(passed, now);
+    // One long wait may be a page that was hidden or a scene that was opened, so none counts for much.
+    if (moving && passed > 0 && passed < 4000) this.adapt(Math.min(100, passed), now);
 
     const { width, height } = this;
     const screen = Math.min(2, window.devicePixelRatio || 1);
@@ -392,7 +418,7 @@ class Renderer implements Engine {
       if (this.pane.frames < FRAMES) {
         this.pane.draw(
           encoder,
-          this.moment(ratio),
+          this.moment(ratio, moving),
           Math.max(1, Math.round(width * ratio)),
           Math.max(1, Math.round(height * ratio)),
         );
@@ -407,9 +433,73 @@ class Renderer implements Engine {
       if (!this.running) this.pointer = null;
       this.setHovered(this.pick(x, y), x, y);
     }
-    const finished = !moving && this.pane.frames >= FRAMES;
+    const finished = !moving && !isFocusing && this.pane.frames >= FRAMES;
     if (finished || !this.store.scene) this.waiting.splice(0).forEach((resolve) => resolve());
     else this.schedule();
+  }
+
+  /** Brings the lens nearer to where it should be sharp. Says whether it still has a way to go. */
+  private refocus(passed: number): boolean {
+    if (!this.look.lens) return false;
+    const goal = this.sharpAt();
+    const before = this.focus;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const near = Math.abs(goal - before) < 0.002 * this.view.height;
+    this.focus =
+      near || still
+        ? goal
+        : before +
+          (goal - before) * (1 - Math.exp(-Math.min(100, passed) / (this.marked ? 140 : 350)));
+    if (this.focus !== before) this.pane.frames = 0;
+    return this.focus !== goal || (!this.marked && this.looked < MIDDLE.length);
+  }
+
+  /** As far behind the middle as the copy that is marked, or as what stands in the middle. */
+  private sharpAt(): number {
+    const { marked, view } = this;
+    const at = marked && this.store.placeOf(marked.group, marked.index);
+    if (!at) return this.behindMiddle();
+    const [x, y, z] = view.offset;
+    const behind = -rotate(view.rotation, [at[0] - x, at[1] - y, at[2] - z])[2];
+    // Never at the viewer, or behind them.
+    return Math.max(-0.8 * DISTANCE * view.height, behind);
+  }
+
+  /**
+   * How far behind the middle that is which the scene is about. What only swims by doesn't count.
+   * Looks at one place in each frame, because a large scene takes a while.
+   */
+  private behindMiddle(): number {
+    const { view } = this;
+    if (this.seen.length === 0) this.seen = MIDDLE.map((_, i) => this.distanceAt(i));
+    else if (this.looked < MIDDLE.length) {
+      const next = (this.turnOf + 1) % MIDDLE.length;
+      this.turnOf = next;
+      this.seen[next] = this.distanceAt(next);
+      this.looked++;
+    }
+    const found = this.seen.filter((one) => one !== null).sort((a, b) => a - b);
+    // One of them alone may have slipped through a gap.
+    if (found.length < 3) return 0;
+    const away = DISTANCE * view.height;
+    const behind = found[found.length >> 1]! - away;
+    if (behind <= 0) return Math.max(-0.8 * away, behind);
+    // A little behind is the far side of something hollow. Much behind is what someone went close to.
+    const t = Math.min(1, Math.max(0, (behind / view.height - 0.25) / 0.15));
+    return behind * t * t * (3 - 2 * t);
+  }
+
+  private distanceAt(place: number): number | null {
+    const { view, look, store } = this;
+    if (!store.scene) return null;
+    const met = meet(
+      store.current(),
+      ({ crowd, key }) => !crowd && store.isClear(key),
+      rayFor(view, ...MIDDLE[place]!),
+      cutAt(look.cut, store.scene.size[2]),
+      () => false,
+    );
+    return met && met.distance;
   }
 
   /** Fewer pixels when frames come late, and more after a while without that. */
@@ -427,15 +517,23 @@ class Renderer implements Engine {
     } else if (now - this.goodSince > 60_000) this.densest = DENSITIES.length - 1;
   }
 
-  private moment(ratio: number): Moment {
-    const { view, look, time, marked } = this;
+  private moment(ratio: number, quick: boolean): Moment {
+    const { view, look, time, marked, focus } = this;
     const group = marked && this.store.stored.get(marked.group);
-    return { view, look, time, ratio, marked: group ? group.place + marked.index : -1 };
+    return {
+      view,
+      look,
+      time,
+      ratio,
+      focus,
+      quick,
+      marked: group ? group.place + marked.index : -1,
+    };
   }
 
   private showBuffer(): GPUBuffer {
     return this.device.createBuffer({
-      size: 32,
+      size: 48,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
     });
   }
@@ -462,6 +560,10 @@ class Renderer implements Engine {
         height,
         Math.max(1, pane.frames),
         style === 'painting' ? ratio : 0,
+        style === 'microscope' ? ratio : 0,
+        lampOf(this.look),
+        0,
+        0,
       ]),
     );
     const pipeline = this.pipelines.show(format);
