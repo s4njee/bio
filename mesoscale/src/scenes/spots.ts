@@ -14,7 +14,7 @@ export const SPOTS: Readonly<Record<string, Readonly<Record<string, Spot>>>> = {
   envelope: {
     head: ['synthase', 43, 1],
     ring: ['synthase', { motor: 0 }, 1],
-    porin: ['ompf', 77, 6],
+    porin: ['ompf', 57, 6],
     wall: ['wall', 538],
     importer: ['maltose', 104, 1],
   },

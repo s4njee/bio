@@ -7,6 +7,7 @@ const PLACES = [
   ['cells', 'Four crowds, side by side'],
   ['envelope', 'The wall of a bacterium'],
   ['walls', 'Two kinds of wall'],
+  ['carboxysome', 'A factory with walls'],
   ['resistance', 'How bacteria resist'],
   ['gene', 'From gene to protein'],
   ['ribosomes', 'Ribosomes at work'],
@@ -15,6 +16,9 @@ const PLACES = [
   ['synapse', 'Where two nerve cells meet'],
   ['crista', 'The fold of a mitochondrion'],
   ['tracks', 'Tracks in a cell'],
+  ['engines', 'Four motors'],
+  ['centriole', 'The centriole'],
+  ['apoptosome', 'The wheel of death'],
   ['nucleus', 'The gate of the nucleus'],
   ['virus', 'A coronavirus, cut open'],
   ['vaccine', 'How an mRNA vaccine works'],
@@ -25,16 +29,20 @@ const PLACES = [
   ['rod', 'Where your eye catches light'],
   ['bud', 'A bubble in a cage'],
   ['redcell', 'Inside a red blood cell'],
+  ['ldl', 'Cholesterol, caught'],
+  ['misfolded', 'Four proteins gone wrong'],
   ['crawl', 'The front edge of a crawling cell'],
   ['pull', 'Where a chromosome is pulled apart'],
   ['factory', 'Where ribosomes are made'],
   ['motor', 'The motor of a bacterium’s tail'],
   ['fork', 'Where DNA is copied'],
   ['killer', 'A killer cell at work'],
+  ['punch', 'Blood punches holes in a bacterium'],
   ['pdh', 'Swinging arms (PDH)'],
   ['fat', 'Making fat (FAS)'],
   ['shredder', 'Taking a protein apart (proteasome)'],
   ['clot', 'Blood clotting (fibrin)'],
+  ['crispr', 'Cutting DNA (CRISPR)'],
 ] as const;
 
 test('without a link it opens at the nuclear pore', async ({ page }) => {
@@ -44,7 +52,7 @@ test('without a link it opens at the nuclear pore', async ({ page }) => {
   await expect(page).toHaveURL(/#\/nucleus$/);
   await expect(page.getByRole('button', { name: 'Neon' })).toHaveAttribute('aria-pressed', 'true');
   await page.locator('.sidebar .home').click();
-  await expect(page.locator('.place')).toHaveCount(33);
+  await expect(page.locator('.place')).toHaveCount(41);
 });
 
 test('the first page leads to a place, and back', async ({ page }) => {
@@ -89,7 +97,7 @@ test('the headings of the list open and close, and are remembered', async ({ pag
   await open(page, '#/killer');
   const list = page.locator('.headings');
   // Only the heading with the place that is open.
-  await expect(list.locator('.row:visible')).toHaveCount(4);
+  await expect(list.locator('.row:visible')).toHaveCount(5);
   await expect(list.locator('.row-active')).toHaveText('A killer cell at work');
   await list.getByRole('button', { name: /^Power plants/ }).click();
   await list.getByRole('button', { name: 'Inside a leaf' }).click();
@@ -242,6 +250,31 @@ test('a link opens the same place, style and crowd', async ({ page }) => {
   );
 });
 
+test('the lamp and the lens are on at first, and can be put off in any style', async ({ page }) => {
+  await open(page, '#/crispr?style=depth');
+  await expect(page.getByRole('button', { name: 'Depth' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Drawing options' }).click();
+  const lamp = page.getByRole('checkbox', { name: 'Lamp' });
+  const lens = page.getByRole('checkbox', { name: 'Close-up lens' });
+  await expect(lamp).toBeChecked();
+  await expect(lens).toBeChecked();
+  const light = page.getByRole('slider', { name: 'Light' });
+  await expect(light).toHaveAttribute('aria-valuetext', 'Warm lamp');
+  await light.fill('1');
+  await expect(light).toHaveAttribute('aria-valuetext', 'Daylight');
+  await expect(page).toHaveURL(/style=depth&daylight=100/);
+  await lamp.uncheck();
+  await lens.uncheck();
+  await expect(light).toBeHidden();
+  await expect(page).toHaveURL(/style=depth&lamp=off&lens=off/);
+  // Whoever opens that address finds them off too.
+  await page.reload();
+  await expect(status(page)).toContainText('large molecules');
+  await page.getByRole('button', { name: 'Drawing options' }).click();
+  await expect(lamp).not.toBeChecked();
+  await expect(lens).not.toBeChecked();
+});
+
 test('a link to nowhere says so', async ({ page }) => {
   await page.goto('/#/nowhere');
   await expect(page.getByRole('alert')).toBeVisible();
@@ -251,9 +284,9 @@ test('the tour goes from the first step to the last', async ({ page }) => {
   await startPage(page);
   await page.getByRole('button', { name: /^Take the tour/ }).click();
   const tour = page.getByRole('region', { name: 'Tour' });
-  for (let step = 2; step <= 33; step++) {
+  for (let step = 2; step <= 40; step++) {
     await tour.getByRole('button', { name: 'Next' }).click();
-    await expect(tour).toContainText(`Step ${step} of 33`);
+    await expect(tour).toContainText(`Step ${step} of 40`);
   }
   await tour.getByRole('button', { name: 'Look around' }).click();
   await expect(page.getByRole('heading', { name: 'Look for' })).toBeVisible();

@@ -74,6 +74,7 @@ export class World {
   private readonly solidHeads: Int32Array;
   private readonly solidNext: Int32Array;
   private readonly largestSolid: number;
+  private readonly largest: number;
 
   constructor(readonly setup: Setup) {
     const { swarms, size, solids, seed } = setup;
@@ -119,6 +120,7 @@ export class World {
       largest = Math.max(largest, solids[4 * k + 3]!);
     }
     this.largestSolid = largest;
+    this.largest = Math.max(0, ...swarms.map(({ bump }) => bump));
   }
 
   /** The box without what is solid, or a room of it, by trying places. */
@@ -306,8 +308,9 @@ export class World {
       const [fz, tz] = span(z[i]!, reach, d, cd, wz);
       for (let cz = fz; cz <= tz; cz++) {
         for (let cy = fy; cy <= ty; cy++) {
+          const row = cw * (wrap(cy, ch) + ch * wrap(cz, cd));
           for (let cx = fx; cx <= tx; cx++) {
-            const cell = wrap(cx, cw) + cw * (wrap(cy, ch) + ch * wrap(cz, cd));
+            const cell = wrap(cx, cw) + row;
             for (let j = this.heads[cell]!; j >= 0; j = this.next[j]!) {
               const rj = radius[j]!;
               if (rj > ri || (rj === ri && j >= i)) continue;
@@ -416,10 +419,6 @@ export class World {
     return deepest;
   }
 
-  private get largest(): number {
-    return Math.max(0, ...this.setup.swarms.map(({ bump }) => bump));
-  }
-
   private apart(dx: number, dy: number, dz: number): [number, number, number] {
     const { size, wraps } = this.setup;
     return [
@@ -443,9 +442,8 @@ export class World {
     const [fz, tz] = span(z, reach, size[2], cd, wraps[2]);
     for (let cz = fz; cz <= tz; cz++) {
       for (let cy = fy; cy <= ty; cy++) {
-        for (let cx = fx; cx <= tx; cx++) {
-          visit(wrap(cx, cw) + cw * (wrap(cy, ch) + ch * wrap(cz, cd)));
-        }
+        const row = cw * (wrap(cy, ch) + ch * wrap(cz, cd));
+        for (let cx = fx; cx <= tx; cx++) visit(wrap(cx, cw) + row);
       }
     }
   }
@@ -477,7 +475,8 @@ export class World {
 /** Side of the cells in which neighbours are looked up, in nanometres. */
 const CELL = 5.5;
 
-const wrap = (i: number, n: number): number => ((i % n) + n) % n;
+/** Nearly all are inside already, and dividing is slow. */
+const wrap = (i: number, n: number): number => (i >= 0 && i < n ? i : ((i % n) + n) % n);
 const clamp = (i: number, n: number): number => Math.max(0, Math.min(n - 1, i));
 
 /** Which cells are within reach, each only once. */

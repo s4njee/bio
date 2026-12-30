@@ -150,6 +150,23 @@ export const TOUR: readonly Step[] = [
     show: { scene: 'tracks' },
   },
   {
+    title: 'Where the tracks begin',
+    text: [
+      'The tracks of many cells start near a small barrel, the [[centriole]]. Its wall is nine blades of three tubes each. The pink rings around it are seeds, and a tube grows out of each.',
+      'On the right a new barrel is being born. First comes a wheel with nine spokes, then a blade at the tip of each. So nine makes nine.',
+    ],
+    show: { scene: 'centriole' },
+  },
+  {
+    title: 'Four motors',
+    text: [
+      'Three motors walk along tracks: [[kinesin]] outwards, [[dynein]] inwards, and a [[myosin]] on thin [[actin]]. The fourth turns, and makes the fuel for the others.',
+      'All four have the same scale here, and are slowed down by the same amount.',
+    ],
+    show: { scene: 'engines' },
+  },
+
+  {
     title: 'A cell that crawls',
     text: [
       'This is the front edge of a cell on its way somewhere, seen from above. Single pieces of [[actin]] join on to the threads and push the skin forward.',
@@ -269,6 +286,22 @@ export const TOUR: readonly Step[] = [
     show: { scene: 'killer' },
   },
   {
+    title: 'Holes made by blood',
+    text: [
+      'Your blood can kill a bacterium without any [[cell]]. Its [[protein|proteins]] mark the skin and build red rings in it, piece by piece.',
+      'The ring in front is cut in half, so that you can look through the hole. It ends just below the outer skin, and the inner one is still whole.',
+    ],
+    show: { scene: 'punch' },
+  },
+  {
+    title: 'The order to die',
+    text: [
+      'A cell that is damaged can end itself. Red cytochrome c leaks out of a [[mitochondrion]], and folded arms catch it.',
+      'Seven of them join into a wheel. It wakes the same white machines that the killer cell woke, from inside this time.',
+    ],
+    show: { scene: 'apoptosome' },
+  },
+  {
     title: 'Only for bacteria',
     text: [
       'This [[virus]] leaves you alone. The one behind has just landed on a bacterium. The spring in its tail is still stretched.',
@@ -301,12 +334,28 @@ export const TOUR: readonly Step[] = [
     show: { scene: 'redcell', focus: 'spectrin' },
   },
   {
+    title: 'When proteins stack up',
+    text: [
+      'Four illnesses side by side. In each, one kind of [[protein]] gathers into long fibres.',
+      'The first three are pressed flat and stay so. The red one on the right is haemoglobin from sickle cell disease, and its fibre falls apart when oxygen comes back.',
+    ],
+    show: { scene: 'misfolded' },
+  },
+  {
     title: 'Dropped off',
     text: [
       'Blood brings iron too. A cell takes it in with a piece of its own skin: a pit, then a neck, then a bubble in a cage.',
       'Watch the gold spiral tighten in the middle, then follow the cage as it moves away on the right.',
     ],
     show: { scene: 'bud' },
+  },
+  {
+    title: 'Caught by hand',
+    text: [
+      'Blood carries cholesterol in balls of fat, each with one huge orange protein around it. Turquoise hands on a liver cell catch them, and bubbles bring them in.',
+      'Watch the bubble. One hand folds up and goes back to work. The other has a small pink protein on it, and never comes back.',
+    ],
+    show: { scene: 'ldl', focus: 'ldlHand' },
   },
   {
     title: 'You are reading this',
@@ -317,9 +366,17 @@ export const TOUR: readonly Step[] = [
     show: { scene: 'rod' },
   },
   {
+    title: 'A box in a cell',
+    text: [
+      'Some bacteria catch carbon dioxide too, and build a box of protein for it. A piece is cut out, so that you can look in.',
+      'Look for the pink rubisco that fills the box, and for the gold corners. Twelve corners with five sides are what closes the wall.',
+    ],
+    show: { scene: 'carboxysome' },
+  },
+  {
     title: 'Your turn',
     text: [
-      'That was a tour through all twenty-nine places. Go back to any of them, click whatever you like, and thin out the crowd under Crowding. At the end of the list, under Biochem, you can watch four reactions step by step.',
+      'That was a tour through all thirty-six places. Go back to any of them, click whatever you like, and thin out the crowd under Crowding. At the end of the list, under Biochem, you can watch five reactions step by step.',
       'Everything you saw happens in you right now, thirty million times faster than here.',
     ],
     show: { scene: 'bacterium' },

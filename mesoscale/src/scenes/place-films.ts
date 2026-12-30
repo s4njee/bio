@@ -1,3 +1,9 @@
+import { CENTRIOLE_STEPS } from './centriole-steps';
+import { CRISPR_STEPS } from './crispr-steps';
+import { LDL_STEPS } from './ldl-steps';
+import { ENGINES_STEPS } from './engines-steps';
+import { MISFOLDED_STEPS } from './misfolded-steps';
+import { PUNCH_STEPS } from './punch-steps';
 import type { Film } from './index';
 import type { Tag } from './tags';
 
@@ -327,6 +333,161 @@ export const FILMS: Readonly<Record<string, Film>> = {
         molecule: 'tubulin',
         name: 'Microtubule',
         says: always('The track. It shows the motors which way to go', 3),
+      },
+    ],
+  },
+  engines: {
+    seconds: 24,
+    poster: 0.3,
+    steps: [
+      [
+        ENGINES_STEPS[0],
+        'Kinesin.',
+        'It carries goods out to the rim of the cell. Its steps are small and even: 8 nanometres, foot over foot.',
+      ],
+      [
+        ENGINES_STEPS[1],
+        'Dynein.',
+        'It takes the same kind of track the other way, back to the middle. It is a giant, and it walks unevenly.',
+      ],
+      [
+        ENGINES_STEPS[2],
+        'Myosin V.',
+        'It walks on another track, thin actin. With its long legs it needs one step where kinesin needs more than four.',
+      ],
+      [
+        ENGINES_STEPS[3],
+        'ATP synthase.',
+        'It goes nowhere: it turns, pushed by protons. Each third of a turn makes one ATP, the fuel of the other three.',
+      ],
+    ],
+    tags: [
+      {
+        point: 'kinesin',
+        molecule: 'kinesin',
+        name: 'Kinesin',
+        says: { 0: 'One foot always holds on', 3: 'Burns one ATP for each step' },
+      },
+      {
+        point: 'parcel',
+        molecule: 'vesicle',
+        name: 'Parcel',
+        says: { 0: 'The same size for all three' },
+      },
+      {
+        point: 'tube',
+        molecule: 'tubulin',
+        name: 'Microtubule',
+        says: { 0: 'Its upper end points to the rim of the cell' },
+      },
+      {
+        point: 'dynein',
+        molecule: 'dynein',
+        name: 'Dynein',
+        says: { 1: 'Two of them, with four feet' },
+      },
+      {
+        point: 'dynactin',
+        molecule: 'dynactin',
+        name: 'Dynactin',
+        says: { 1: 'Holds the two together, and their load' },
+      },
+      {
+        point: 'tube2',
+        molecule: 'tubulin',
+        name: 'Microtubule',
+        says: { 1: 'Same way up as the first' },
+      },
+      {
+        point: 'myosin',
+        molecule: 'myosinV',
+        name: 'Myosin V',
+        says: { 2: 'Two stiff legs, 21 nm long' },
+      },
+      {
+        point: 'actin',
+        molecule: 'actin',
+        name: 'Actin filament',
+        says: { 2: 'Its twist repeats about every 36 nm, one step' },
+      },
+      {
+        point: 'head',
+        molecule: 'humanSynthase',
+        name: 'Head',
+        says: { 3: 'Makes the ATP' },
+      },
+      {
+        point: 'ring',
+        molecule: 'humanSynthase',
+        part: 3,
+        name: 'Ring',
+        says: { 3: 'Protons turn it' },
+      },
+    ],
+  },
+  centriole: {
+    seconds: 34,
+    poster: 0.93,
+    steps: [
+      [
+        CENTRIOLE_STEPS[0],
+        'A seed.',
+        'A ring drifts in and settles in the cloud around the barrel. Tubes can start from it.',
+      ],
+      [
+        CENTRIOLE_STEPS[1],
+        'A tube grows.',
+        'Pairs of tubulin come from the water and join on, one after another. The ring stays at its foot.',
+      ],
+      [
+        CENTRIOLE_STEPS[2],
+        'The wheel.',
+        'At the side of the old barrel, rings with nine spokes stack up into a wheel.',
+      ],
+      [
+        CENTRIOLE_STEPS[3],
+        'Nine again.',
+        'A tube starts at the tip of each spoke, then a second and a third on its side. A new barrel is born.',
+      ],
+    ],
+    tags: [
+      {
+        point: 'mother',
+        molecule: 'tripleTube',
+        name: 'The old centriole',
+        says: {
+          0: 'Nine blades of three tubes each',
+          1: 'Keeps the cloud around it',
+          2: 'A new one is born at its side',
+          3: 'Has lost its own wheel long ago',
+        },
+      },
+      {
+        point: 'seed',
+        molecule: 'seedRing',
+        name: 'Seed',
+        says: { 0: 'A ring that is as wide as a tube', 1: 'Holds the foot of the tube' },
+      },
+      {
+        point: 'tip',
+        molecule: 'tubulin',
+        name: 'Growing tube',
+        says: { 1: 'Gets longer at its outer end' },
+      },
+      {
+        point: 'wheel',
+        molecule: 'cartwheel',
+        name: 'Cartwheel',
+        says: {
+          2: 'New rings slip in next to the old centriole',
+          3: 'Its spokes set the number nine',
+        },
+      },
+      {
+        point: 'daughter',
+        molecule: 'tripleTube',
+        name: 'The new centriole',
+        says: { 3: 'The blades in front are left out' },
       },
     ],
   },
@@ -698,6 +859,154 @@ export const FILMS: Readonly<Record<string, Film>> = {
       },
     ],
   },
+  apoptosome: {
+    seconds: 32,
+    poster: 0.9,
+    steps: [
+      [
+        0,
+        'It leaks.',
+        'Below is a power plant of the cell. Its outer skin has holes, and small red proteins pour out of it.',
+      ],
+      [
+        0.2,
+        'An arm opens.',
+        'Outside, folded arms are waiting. One catches a red protein between its two blades, and unfolds.',
+      ],
+      [0.4, 'Seven.', 'Open arms fit together side by side. The seventh closes the wheel.'],
+      [
+        0.68,
+        'The order.',
+        'A small disc forms on the hub and holds the orange starters. Two of them pair up and wake the white executioners, which turn yellow.',
+      ],
+    ],
+    tags: [
+      {
+        point: 'hole',
+        molecule: 'outerSkin',
+        name: 'Hole',
+        says: { 0: 'The way out. Other proteins made it' },
+      },
+      {
+        point: 'cytc',
+        molecule: 'cytc',
+        name: 'Cytochrome c',
+        says: {
+          0: 'Belongs inside, where it carries electrons',
+          1: 'Out here it is an alarm',
+          2: 'Held between two blades',
+        },
+      },
+      {
+        point: 'arm',
+        molecule: 'apaf',
+        name: 'Arm',
+        says: { 0: 'Folded up, waiting', 1: 'Unfolds', 2: 'Finds its place' },
+      },
+      {
+        point: 'wheel',
+        molecule: 'apaf',
+        name: 'Wheel',
+        says: { 2: 'One arm after the other', 3: 'Seven arms, about 29 nm across' },
+      },
+      {
+        point: 'starter',
+        molecule: 'caspase9',
+        name: 'Starter',
+        says: { 3: 'Works only while it is held here' },
+      },
+      {
+        point: 'executioner',
+        molecule: 'caspase',
+        name: 'Executioner',
+        says: { 3: 'One cut wakes it' },
+      },
+    ],
+  },
+  carboxysome: {
+    seconds: 30,
+    poster: 0.5,
+    steps: [
+      [
+        0,
+        'In through the wall.',
+        'Bicarbonate, which is carbon dioxide dissolved in water, slips through tiny holes in the plates.',
+      ],
+      [
+        0.24,
+        'Made into gas.',
+        'The green machines sit on the inside of the wall. They turn bicarbonate back into carbon dioxide.',
+      ],
+      [
+        0.46,
+        'Caught.',
+        'The box is full of rubisco, so the gas soon meets one. It ties the gas to a sugar with five carbons.',
+      ],
+      [
+        0.72,
+        'Out it goes.',
+        'Five carbons and one more make six. They leave as two halves with three each, and the cell builds with them.',
+      ],
+    ],
+    tags: [
+      {
+        point: 'bicarbonate',
+        molecule: 'bicarbonate',
+        name: 'Bicarbonate',
+        says: { 0: 'Goes in through a hole in a plate', 1: 'On its way to be changed' },
+      },
+      {
+        point: 'wall',
+        molecule: 'boxPlate',
+        name: 'Plate, cut in half',
+        says: {
+          0: 'Six proteins around one hole',
+          2: 'Holds back much of the gas',
+          3: 'Lets the halves out again',
+        },
+      },
+      {
+        point: 'corner',
+        molecule: 'boxCorner',
+        name: 'Corner piece',
+        says: { 0: 'Has five sides, so that the wall can close' },
+      },
+      {
+        point: 'anhydrase',
+        molecule: 'boxAnhydrase',
+        name: 'Carbonic anhydrase',
+        says: { 1: 'Turns bicarbonate into gas' },
+      },
+      {
+        point: 'boxGas',
+        molecule: 'boxGas',
+        name: 'Carbon dioxide',
+        says: { 1: 'Is a gas now, and could get away', 2: 'Has met a rubisco' },
+      },
+      {
+        point: 'openSugar',
+        molecule: 'openSugar',
+        name: 'Sugar with five carbons',
+        says: { 2: 'Comes to pick up a sixth' },
+      },
+      {
+        point: 'rubisco',
+        molecule: 'boxRubisco',
+        name: 'Rubisco',
+        says: {
+          1: 'Waits for the gas',
+          2: 'Yellow while it works',
+          3: 'Is ready for the next one',
+        },
+      },
+      {
+        point: 'halfSugar',
+        molecule: 'halfSugar',
+        name: 'One of two halves',
+        says: { 3: 'Three carbons, to build with' },
+      },
+    ],
+  },
   killer: {
     seconds: 34,
     poster: 0.62,
@@ -772,6 +1081,94 @@ export const FILMS: Readonly<Record<string, Film>> = {
         molecule: 'caspase',
         name: 'Caspase',
         says: { 3: 'Was asleep, and is awake now' },
+      },
+    ],
+  },
+  punch: {
+    seconds: 36,
+    poster: 0.69,
+    steps: [
+      [
+        PUNCH_STEPS[0],
+        'Marked.',
+        'Blue antibodies hold on to the bacterium. Pink C1 lands on six of them, and white tags settle all around.',
+      ],
+      [
+        PUNCH_STEPS[1],
+        'A seed.',
+        'Near the tags, two proteins arrive as a yellow pair. A green and a purple one join them, and reach into the skin.',
+      ],
+      [
+        PUNCH_STEPS[2],
+        'The ring.',
+        'Now red C9 comes. The first takes longest. Then one follows another, each straight into the skin.',
+      ],
+      [
+        PUNCH_STEPS[3],
+        'Open.',
+        'Eighteen of them leave a hole. What was kept between the two skins leaks out into the blood.',
+      ],
+    ],
+    tags: [
+      {
+        point: 'antibody',
+        molecule: 'antibody',
+        name: 'Antibodies',
+        says: { 0: 'Six side by side, with their feet up' },
+      },
+      {
+        point: 'c1',
+        molecule: 'c1',
+        name: 'C1',
+        says: { 0: 'Has six heads, one for each foot' },
+      },
+      {
+        point: 'tag',
+        molecule: 'c3b',
+        name: 'Tag',
+        says: { 0: 'Sticks to whatever it lands on', 1: 'Enzymes gather at the tags' },
+      },
+      {
+        point: 'seed',
+        molecule: 'c5b6',
+        name: 'Seed',
+        says: { 1: 'Its tall part stays on as a handle' },
+      },
+      {
+        point: 'eight',
+        molecule: 'c8',
+        name: 'C8',
+        says: { 1: 'The first to go into the skin' },
+      },
+      {
+        point: 'first',
+        molecule: 'c9',
+        name: 'First C9',
+        says: { 2: 'Takes minutes in real life' },
+      },
+      {
+        point: 'next',
+        molecule: 'c9',
+        name: 'Another C9',
+        says: { 2: 'Follows within seconds' },
+      },
+      {
+        point: 'ring',
+        molecule: 'c9',
+        name: 'Hole',
+        says: { 2: 'Cut in half, to look in', 3: '11 nm wide' },
+      },
+      {
+        point: 'leak',
+        molecule: 'mbp',
+        name: 'Leaks out',
+        says: { 3: 'A protein that was locked in' },
+      },
+      {
+        point: 'inner',
+        molecule: 'lipid',
+        name: 'Inner skin',
+        says: { 3: 'Still whole. The ring can’t reach it' },
       },
     ],
   },
@@ -1112,6 +1509,313 @@ export const FILMS: Readonly<Record<string, Film>> = {
         molecule: 'band3',
         name: 'Band 3',
         says: always('Swaps ions, and lets the net hold on', 2),
+      },
+    ],
+  },
+  ldl: {
+    seconds: 40,
+    poster: 0.17,
+    steps: [
+      [
+        LDL_STEPS[0],
+        'Caught.',
+        'Balls of cholesterol drift by in the blood. Hands on the skin of a liver cell reach up and hold on to them.',
+      ],
+      [
+        LDL_STEPS[1],
+        'Taken in.',
+        'A cage forms under the skin and bends it inwards, until a bubble comes off with the catch in it.',
+      ],
+      [
+        LDL_STEPS[2],
+        'Let go.',
+        'The bubble turns sour inside. The hand lets go of the ball, folds up, and travels back to the skin.',
+      ],
+      [
+        LDL_STEPS[3],
+        'Or not.',
+        'A small protein, PCSK9, clings to the other hand, and it can’t fold. So it is taken apart along with the ball.',
+      ],
+      [
+        LDL_STEPS[4],
+        'The medicine.',
+        'An antibody catches PCSK9 before it gets to a hand. More hands are left, and they take more cholesterol out of the blood.',
+      ],
+    ],
+    tags: [
+      {
+        point: 'ball',
+        molecule: 'ldlFat',
+        name: 'LDL',
+        says: {
+          0: 'A ball of fat and cholesterol',
+          1: 'Goes in with the hand',
+          2: 'Comes off the hand',
+          3: 'Is taken apart',
+        },
+      },
+      {
+        point: 'belt',
+        molecule: 'ldlBelt',
+        name: 'Belt',
+        says: { 0: 'One huge protein around the ball. This one is cut in half' },
+      },
+      {
+        point: 'good',
+        molecule: 'ldlHand',
+        name: 'Hand',
+        says: {
+          0: 'Reaches up from the skin',
+          2: 'Folds up and goes back',
+          3: 'Is back on the skin',
+          4: 'Is ready for the next ball',
+        },
+      },
+      {
+        point: 'clinger',
+        molecule: 'pcsk9',
+        name: 'PCSK9',
+        says: {
+          0: 'Is about to cling to a hand',
+          1: 'Rides along',
+          3: 'Keeps the hand from folding',
+        },
+      },
+      {
+        point: 'lost',
+        molecule: 'ldlHand',
+        name: 'The other hand',
+        says: { 1: 'Carries PCSK9', 3: 'Can’t fold, so it can’t leave' },
+      },
+      {
+        point: 'cutter',
+        molecule: 'cathepsin',
+        name: 'Enzyme',
+        says: { 3: 'Cuts proteins to pieces' },
+      },
+      {
+        point: 'cage',
+        molecule: 'clathrin',
+        name: 'Cage',
+        says: { 1: 'Bends the skin inwards' },
+      },
+      {
+        point: 'bubble',
+        molecule: 'sourBubble',
+        name: 'Bubble',
+        says: { 2: 'Turns sour inside' },
+      },
+      {
+        point: 'drop',
+        molecule: 'cholesterol',
+        name: 'Cholesterol',
+        says: { 3: 'Goes out to the cell' },
+      },
+      {
+        point: 'medicine',
+        molecule: 'antibody',
+        name: 'Antibody',
+        says: { 4: 'The medicine' },
+      },
+      {
+        point: 'caught',
+        molecule: 'pcsk9',
+        name: 'PCSK9',
+        says: { 4: 'Is caught before it gets to a hand' },
+      },
+      {
+        point: 'free',
+        molecule: 'ldlHand',
+        name: 'Another hand',
+        says: { 4: 'Stays free to catch' },
+      },
+    ],
+  },
+  crispr: {
+    seconds: 40,
+    poster: 0.6,
+    steps: [
+      [
+        CRISPR_STEPS[0],
+        'Search.',
+        'A virus has sent in its DNA, in yellow. Cas9 tries one place after another, and lets go again.',
+      ],
+      [
+        CRISPR_STEPS[1],
+        'The password.',
+        'It first feels for three letters, in green. Only beside them does it bend the DNA and look closer.',
+      ],
+      [
+        CRISPR_STEPS[2],
+        'Unzip.',
+        'Letter by letter, one strand leaves its partner and pairs with the red guide. All twenty fit.',
+      ],
+      [
+        CRISPR_STEPS[3],
+        'Cut.',
+        'Now the pink blade swings in and cuts one strand. A second blade, in the body, cuts the other.',
+      ],
+      [
+        CRISPR_STEPS[4],
+        'What for.',
+        'Cut DNA is soon eaten up, and the virus is stopped. In a laboratory, the same cut lets people change a gene.',
+      ],
+    ],
+    tags: [
+      {
+        point: 'virus',
+        molecule: 'virusDna',
+        name: 'DNA of a virus',
+        says: { 0: 'Has just come in', 4: 'Is eaten from its cut ends' },
+      },
+      {
+        point: 'cas9',
+        molecule: 'cas9',
+        name: 'Cas9',
+        says: {
+          0: 'Holds on for a moment, then tries elsewhere',
+          1: 'Grips the DNA and bends it',
+          2: 'Closes around what fits',
+          4: 'Stays on the cut ends for long, then lets go',
+        },
+      },
+      {
+        point: 'guide',
+        molecule: 'guideRna',
+        name: 'Guide',
+        says: { 0: 'A copy of a piece of an old virus', 1: 'Waits with its first letters ready' },
+      },
+      {
+        point: 'letters',
+        molecule: 'guideRna',
+        name: 'Guide',
+        says: { 2: 'Pairs with one strand, letter by letter', 3: 'All twenty letters fit' },
+      },
+      {
+        point: 'password',
+        molecule: 'virusDna',
+        part: 3,
+        name: 'Password',
+        says: { 1: 'Three letters: any one, then G and G', 2: 'Is held all the time' },
+      },
+      {
+        point: 'loop',
+        molecule: 'virusDna',
+        part: 1,
+        name: 'The other strand',
+        says: { 2: 'Is pushed aside' },
+      },
+      {
+        point: 'blade',
+        molecule: 'cas9',
+        part: 1,
+        name: 'Blade',
+        says: { 3: 'Swings in, and cuts the strand on the guide' },
+      },
+      {
+        point: 'endRight',
+        molecule: 'virusDna',
+        name: 'Cut end',
+        says: { 4: 'Three letters from the password' },
+      },
+      {
+        point: 'keeper',
+        molecule: 'memoryMaker',
+        name: 'Memory keeper',
+        says: { 0: 'Stores pieces of new viruses', 4: 'Can store a piece for next time' },
+      },
+    ],
+  },
+  misfolded: {
+    seconds: 40,
+    poster: 0.72,
+    steps: [
+      [
+        MISFOLDED_STEPS[0],
+        'Alzheimer’s disease.',
+        'Left of the membrane is the inside of a nerve cell, with fibres of tau. Right of it, outside, are fibres of amyloid-β.',
+      ],
+      [
+        MISFOLDED_STEPS[1],
+        'Parkinson’s disease.',
+        'Loose α-synuclein is a floppy chain without a fixed shape. At the end of a fibre it is laid flat, and stays.',
+      ],
+      [
+        MISFOLDED_STEPS[2],
+        'Prion disease.',
+        'The healthy protein, in blue, has a shape of its own. At a fibre it is opened up and laid into another one.',
+      ],
+      [
+        MISFOLDED_STEPS[3],
+        'Sickle cell disease.',
+        'Haemoglobin with one changed building block has a sticky spot. It joins as it is, without unfolding.',
+      ],
+      [
+        MISFOLDED_STEPS[4],
+        'Undone.',
+        'Oxygen comes back, and haemoglobin lets go again. The other three kinds of fibre stay.',
+      ],
+    ],
+    tags: [
+      {
+        point: 'tauEnd',
+        molecule: 'tau',
+        name: 'Fibre of tau',
+        says: { 0: 'Two stacks, wound around each other', 4: 'Stays' },
+      },
+      {
+        point: 'tauLoose',
+        molecule: 'tau',
+        name: 'Loose tau',
+        says: { 0: 'Has no fixed shape' },
+      },
+      {
+        point: 'amyloidBetaEnd',
+        molecule: 'amyloidBeta',
+        name: 'Fibre of amyloid-β',
+        says: { 0: 'Thinner, and outside the cell' },
+      },
+      {
+        point: 'synucleinEnd',
+        molecule: 'synuclein',
+        name: 'Fibre of α-synuclein',
+        says: { 1: 'One stack. Each layer is one molecule', 4: 'Stays' },
+      },
+      {
+        point: 'synucleinLoose',
+        molecule: 'synuclein',
+        name: 'Loose α-synuclein',
+        says: { 1: 'Has no fixed shape' },
+      },
+      {
+        point: 'prionEnd',
+        molecule: 'prion',
+        name: 'Prion',
+        says: { 2: 'Makes others take on its shape', 4: 'Stays' },
+      },
+      {
+        point: 'prionStands',
+        molecule: 'prionHealthy',
+        name: 'Healthy form',
+        says: { 2: 'Stands on the skin of a cell' },
+      },
+      {
+        point: 'sickleEnd',
+        molecule: 'sickleHaemoglobin',
+        name: 'Fibre of haemoglobin',
+        says: { 3: 'Fourteen strands, twisted like a rope', 4: 'Comes apart' },
+      },
+      {
+        point: 'sickleJoins',
+        molecule: 'sickleHaemoglobin',
+        name: 'Haemoglobin S',
+        says: { 3: 'Keeps its shape when it joins' },
+      },
+      {
+        point: 'oxygen',
+        molecule: 'oxygen',
+        name: 'Oxygen',
+        says: { 4: 'Changes haemoglobin, so that it no longer fits' },
       },
     ],
   },

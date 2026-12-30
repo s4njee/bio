@@ -1,5 +1,13 @@
 import { defineConfig, devices } from '@playwright/test';
 
+/** Chromium leaves WebGPU off on Linux, and without these finds no graphics card there. */
+const LINUX_GPU = [
+  '--enable-unsafe-webgpu',
+  '--enable-features=Vulkan',
+  '--use-angle=vulkan',
+  '--ignore-gpu-blocklist',
+];
+
 export default defineConfig({
   testDir: 'tests/e2e',
   outputDir: 'test-results',
@@ -34,7 +42,9 @@ export default defineConfig({
                 '--use-webgpu-adapter=swiftshader',
                 '--enable-features=Vulkan',
               ]
-            : [],
+            : process.platform === 'linux'
+              ? LINUX_GPU
+              : [],
         },
         viewport: { width: 1280, height: 800 },
       },

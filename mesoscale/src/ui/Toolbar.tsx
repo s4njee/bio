@@ -37,7 +37,7 @@ export function Toolbar(props: { sidebar: boolean; onSidebar: () => void; onHelp
         </Show>
       </div>
       <Show when={scene()}>
-        <div class="wide-only">
+        <div class="toolbar-styles">
           <SegmentedControl
             label="Style"
             options={STYLES}

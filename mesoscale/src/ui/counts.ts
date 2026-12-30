@@ -16,6 +16,10 @@ const PARTS = new Set([
   'hooks',
   'sugar',
   'wall',
+  'tripleTube',
+  'bladeTie',
+  'cartwheel',
+  'cloud',
   'teichoic',
   'dna',
   'mrna',
@@ -62,6 +66,10 @@ const PARTS = new Set([
   'primer',
   'hookPiece',
   'tailPiece',
+  'tau',
+  'amyloidBeta',
+  'synuclein',
+  'prion',
 ]);
 
 export interface Count {

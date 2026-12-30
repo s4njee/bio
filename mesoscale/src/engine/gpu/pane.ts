@@ -1,13 +1,23 @@
 import { clearAt, cutAt, DISTANCE, halfDepth, rotate } from '../camera';
 import type { Look, Style, View } from '../types';
-import { COLOR, DEPTH, IDS, LIGHT, type Pipelines } from './pipelines';
+import { COLOR, DEPTH, IDS, LIGHT, type Pipelines, SHADES, SPREAD } from './pipelines';
 import type { Store } from './store';
 
 /** Frames that are put together when nothing moves. Each is moved by part of a pixel. */
 export const FRAMES = 32;
 
 const FRAME_SIZE = 160;
-const STYLES: Readonly<Record<Style, number>> = { dark: 0, painting: 1, grey: 2, neon: 3 };
+const STYLES: Readonly<Record<Style, number>> = {
+  dark: 0,
+  painting: 1,
+  grey: 2,
+  neon: 3,
+  microscope: 4,
+  depth: 5,
+};
+
+/** For the shaders: 0 without a lamp, and from 1 (a candle) to 2 (the day) with one. */
+export const lampOf = ({ lamp, daylight }: Look): number => (lamp ? 1 + daylight : 0);
 
 export interface Moment {
   readonly view: View;
@@ -18,6 +28,10 @@ export interface Moment {
   readonly time: number;
   /** Pixels for each pixel of the page. */
   readonly ratio: number;
+  /** How far behind the middle of the picture things are sharp, if there is a lens. */
+  readonly focus: number;
+  /** Whether things move, so that the lens may take a shorter way. */
+  readonly quick: boolean;
 }
 
 interface Targets {
@@ -30,10 +44,16 @@ interface Targets {
   readonly depth: GPUTextureView;
   readonly shade: GPUTextureView;
   readonly light: GPUTextureView;
+  readonly soft: GPUTextureView;
+  readonly small: GPUTextureView;
+  readonly spread: GPUTextureView;
+  readonly focused: GPUBindGroup;
   readonly sum: GPUTextureView;
   readonly depths: GPUBindGroup;
   readonly pictures: GPUBindGroup;
+  readonly toBlur: GPUBindGroup;
   readonly toAdd: GPUBindGroup;
+  readonly softToAdd: GPUBindGroup;
 }
 
 /** Draws what is in the store, and puts frames of the same view together. */
@@ -42,6 +62,7 @@ export class Pane {
   frames = 0;
   private targets: Targets | null = null;
   private readonly uniforms: GPUBuffer;
+  private readonly sampler: GPUSampler;
   private bound: { version: number; frame: GPUBindGroup; own: GPUBindGroup } | null = null;
 
   constructor(
@@ -49,6 +70,7 @@ export class Pane {
     private readonly pipelines: Pipelines,
     private readonly store: Store,
   ) {
+    this.sampler = device.createSampler({ magFilter: 'linear', minFilter: 'linear' });
     this.uniforms = device.createBuffer({
       size: FRAME_SIZE,
       usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST,
@@ -82,21 +104,31 @@ export class Pane {
 
     const screen = (
       pipeline: GPURenderPipeline,
-      view: GPUTextureView,
+      views: readonly GPUTextureView[],
       bound: readonly GPUBindGroup[],
       loadOp: GPULoadOp = 'clear',
     ) => {
       const pass = encoder.beginRenderPass({
-        colorAttachments: [{ view, loadOp, storeOp: 'store' }],
+        colorAttachments: views.map((view) => ({ view, loadOp, storeOp: 'store' as const })),
       });
       pass.setPipeline(pipeline);
       bound.forEach((one, i) => pass.setBindGroup(i, one));
       pass.draw(3);
       pass.end();
     };
-    screen(this.pipelines.shade, targets.shade, [groups.frame, targets.depths]);
-    screen(this.pipelines.compose, targets.light, [groups.frame, targets.pictures]);
-    screen(this.pipelines.add, targets.sum, [targets.toAdd], this.frames === 0 ? 'clear' : 'load');
+    screen(this.pipelines.shade, [targets.shade], [groups.frame, targets.depths]);
+    screen(this.pipelines.compose, [targets.light], [groups.frame, targets.pictures]);
+    const { lens } = moment.look;
+    const loadOp = this.frames === 0 ? 'clear' : 'load';
+    if (lens && moment.quick) {
+      const { small, spread, sum } = targets;
+      screen(this.pipelines.lensFast, [small, spread], [groups.frame, targets.toBlur]);
+      screen(this.pipelines.focus, [sum], [groups.frame, targets.focused], loadOp);
+    } else {
+      if (lens) screen(this.pipelines.lens, [targets.soft], [groups.frame, targets.toBlur]);
+      const from = lens ? targets.softToAdd : targets.toAdd;
+      screen(this.pipelines.add, [targets.sum], [from], loadOp);
+    }
     this.frames++;
   }
 
@@ -133,7 +165,7 @@ export class Pane {
     return this.bound;
   }
 
-  private writeFrame({ view, look, marked, time, ratio }: Moment, targets: Targets): void {
+  private writeFrame({ view, look, marked, time, ratio, focus }: Moment, targets: Targets): void {
     const { width, height } = targets;
     const size = this.store.scene!.size;
     const { offset, rotation } = view;
@@ -163,6 +195,10 @@ export class Pane {
     data[34] = cutAt(look.cut, size[2]);
     data[35] = marked;
     data[36] = clearAt(look.clear, view, size);
+    data[37] = lampOf(look);
+    data[38] = away + focus;
+    // Another turn of the blur for each frame, so that a still picture gets smooth.
+    data[39] = this.frames;
     this.device.queue.writeBuffer(this.uniforms, 0, data);
   }
 
@@ -175,14 +211,22 @@ export class Pane {
     if (this.targets?.width === width && this.targets.height === height) return this.targets;
     this.releaseTargets();
     this.frames = 0;
-    const all = [COLOR, COLOR, IDS, DEPTH, 'r8unorm' as const, LIGHT, LIGHT].map((format) =>
+    const half = [Math.ceil(width / 2), Math.ceil(height / 2)];
+    const all = (
+      [COLOR, COLOR, IDS, DEPTH, SHADES, LIGHT, LIGHT, LIGHT, LIGHT, SPREAD] as const
+    ).map((format, i) =>
       this.device.createTexture({
-        size: [width, height],
+        size: i < 8 ? [width, height] : half,
         format,
         usage: GPUTextureUsage.RENDER_ATTACHMENT | GPUTextureUsage.TEXTURE_BINDING,
       }),
     );
-    const [color, normal, id, depth, shade, light, sum] = all.map((one) => one.createView()) as [
+    const [color, normal, id, depth, shade, light, soft, sum, small, spread] = all.map((one) =>
+      one.createView(),
+    ) as [
+      GPUTextureView,
+      GPUTextureView,
+      GPUTextureView,
       GPUTextureView,
       GPUTextureView,
       GPUTextureView,
@@ -206,10 +250,22 @@ export class Pane {
       depth,
       shade,
       light,
+      soft,
       sum,
+      small,
+      spread,
       depths: group(this.pipelines.depths, [normal, depth]),
       pictures: group(this.pipelines.pictures, [normal, depth, color, id, shade]),
+      toBlur: group(this.pipelines.depths, [light, depth]),
+      focused: this.device.createBindGroup({
+        layout: this.pipelines.focused,
+        entries: [
+          ...[light, depth, small, spread].map((resource, binding) => ({ binding, resource })),
+          { binding: 4, resource: this.sampler },
+        ],
+      }),
       toAdd: group(this.pipelines.add.getBindGroupLayout(0), [light]),
+      softToAdd: group(this.pipelines.add.getBindGroupLayout(0), [soft]),
     };
     return this.targets;
   }

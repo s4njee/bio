@@ -42,7 +42,7 @@ describe('an endless film', () => {
     expect([out[0], out[PLACE]]).toEqual([0, -1]);
   });
 
-  it.each(['crawl', 'factory', 'fork'])('of %s has no seam', (id) => {
+  it.each(['crawl', 'factory', 'fork', 'misfolded', 'engines'])('of %s has no seam', (id) => {
     for (const { molecule, places, frames, endless } of buildScene(id, structures, 1).fixed) {
       if (!frames || !endless) continue;
       const seen = (from: number) => {
@@ -79,6 +79,13 @@ describe.each(
         'motor',
         'fork',
         'killer',
+        'punch',
+        'centriole',
+        'apoptosome',
+        'carboxysome',
+        'ldl',
+        'misfolded',
+        'engines',
       ].includes(id),
   ).map((scene) => [scene.id, scene] as const),
 )('the film of %s', (_id, scene) => {
@@ -133,6 +140,12 @@ it('lists every place under one heading, and the reactions last under their own'
   expect(listed).toHaveLength(new Set(listed).size);
   expect(listed.toSorted()).toEqual(Object.keys(BUILDERS).toSorted());
   expect(GROUPS.at(-1)!.name).toBe('Biochem');
-  expect(GROUPS.at(-1)!.scenes.map(({ id }) => id)).toEqual(['pdh', 'fat', 'shredder', 'clot']);
+  expect(GROUPS.at(-1)!.scenes.map(({ id }) => id)).toEqual([
+    'pdh',
+    'fat',
+    'shredder',
+    'clot',
+    'crispr',
+  ]);
   expect(SCENES.filter(({ group }) => group)).toEqual(GROUPS.at(-1)!.scenes);
 });

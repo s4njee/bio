@@ -233,16 +233,6 @@ const swimmers = [
 
 const inMembranes = [
   async () => {
-    const { residues } = await fetchEntry('2OMF');
-    // Both ends of each chain are inside, so the middle of the loops is outside.
-    const ends = (one: Residue) => one.number < 3 || one.number > 338;
-    const placed = moved(inMembrane(residues, ends), {
-      r: [1, 0, 0, 0, -1, 0, 0, 0, -1],
-      t: [0, 0, 0],
-    });
-    write('ompf', '2OMF', placed, 1, { keep: true });
-  },
-  async () => {
     const all = await fetchEntry('2R6G');
     write('maltose', '2R6G', inMembrane(all.residues, names(all, /periplasmic/)), 1.3, {
       keep: true,
@@ -325,16 +315,15 @@ const tracks = [
     );
     const { a, axis, on } = lateral[0]!;
     const alpha = residues.filter(({ chain }) => chain === a);
-    // Its beta is the nearest one; towards it is the plus end.
+    // Two betas are near, one on each side. Its own is where the beta of a single pair lands, in the
+    // entry with the kinesin head. Towards it is the plus end.
+    const head = await fetchEntry('3J8Y');
     const ma = middle(alpha);
     const betaOf = (chain: string) => middle(residues.filter((one) => one.chain === chain));
-    const b = betas.toSorted(
-      (p, q) => Math.hypot(...sub(betaOf(p), ma)) - Math.hypot(...sub(betaOf(q), ma)),
-    );
-    // Two betas are near, one on each side. The one of the same dimer has the higher number of contacts
-    // through the site that is never emptied, which the entry’s order of chains reflects.
-    const own = betas[alphas.indexOf(a)]!;
-    const partner = b.slice(0, 2).includes(own) ? own : b[0]!;
+    const own = middle(moved(only(head, 'B'), between(head.residues, 'A', a, residues)));
+    const far = (chain: string) => Math.hypot(...sub(betaOf(chain), own));
+    const partner = betas.toSorted((p, q) => far(p) - far(q))[0]!;
+    if (far(partner) > 0.5) throw new Error('No beta belongs to this alpha.');
     const mb = betaOf(partner);
     const up = dot(sub(mb, ma), axis) > 0 ? axis : times(axis, -1);
     const dimer = residues.filter(({ chain }) => chain === a || chain === partner);
@@ -361,7 +350,6 @@ const tracks = [
       },
     });
     // A kinesin head where it sits on this dimer, in the same frame.
-    const head = await fetchEntry('3J8Y');
     const onto = between(head.residues, 'B', partner, placed);
     write('kinesinHead', '3J8Y', moved(only(head, 'K'), onto), 1, { keep: true });
   },
@@ -1941,6 +1929,16 @@ const some: Record<string, () => Promise<void>> = {
   ...clots,
   ...medicines,
   ...vaccine,
+  /**
+   * Three barrels side by side. Their shared axis is that of the crystal, and points out of the
+   * cell. The middle of the membrane is between the two belts of tyrosines and phenylalanines, at
+   * 1.4 and 4.3 nm.
+   */
+  ompf: async () => {
+    const { residues } = await fetchEntry('2OMF');
+    const [x, y] = middle(residues);
+    write('ompf', '2OMF', moved(residues, frame([x, y, 2.85], [0, 0, 1])), 1, { keep: true });
+  },
   ...defence,
   ...moreShapes({ write, moved, only, plain, names, inMembrane }),
 };

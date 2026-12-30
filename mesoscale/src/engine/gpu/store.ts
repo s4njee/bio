@@ -1,5 +1,5 @@
 import { cutsByBead } from '../picking';
-import type { Group, GroupLook, Scene } from '../types';
+import type { Group, GroupLook, Scene, Vec3 } from '../types';
 
 /** Numbers for each copy: place, size and turn. */
 const PLACE = 8;
@@ -135,6 +135,12 @@ export class Store {
     }
   }
 
+  /** Where a copy is now, or null if there is no such copy. */
+  placeOf(key: string, index: number): Vec3 | null {
+    const at = this.stored.get(key)?.places.subarray(PLACE * index, PLACE * index + 3);
+    return at?.length === 3 ? [at[0]!, at[1]!, at[2]!] : null;
+  }
+
   /** The groups as they are now. */
   current(): Group[] {
     return [...this.stored.values()].map(({ group, places }) => ({
@@ -169,7 +175,9 @@ export class Store {
       new Uint32Array(data)[7] = (group.crowd ? 1 : 0) + 2 * FRONT[group.front];
       const numbers = new Float32Array(data);
       numbers[6] = group.tremble;
-      for (let i = 0; i < 16; i++) numbers.set(look?.colors[i] ?? [0.6, 0.6, 0.6], 8 + 4 * i);
+      for (let i = 0; i < 16; i++) {
+        numbers.set([...(look?.colors[i] ?? [0.6, 0.6, 0.6]), look?.own ? 1 : 0], 8 + 4 * i);
+      }
       this.device.queue.writeBuffer(this.groups, GROUP_STEP * index, data);
     }
   }

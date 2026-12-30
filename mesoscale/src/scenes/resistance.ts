@@ -62,19 +62,21 @@ export function resistance(structures: Structures, seed: number): Built {
 
   // ── Gates, and the enzymes that build the wall ────────────────────────────
   // What the film follows is near the middle of the picture, clear of the name tags.
-  const gateAt = (middle: number): V3 => [middle + (middle < 0 ? 9 : -6), OUTER, 8];
+  // They stand at the front, where the cut shows them.
+  const front = DEEP / 2 - 1.5;
+  const gateAt = (middle: number): V3 => [middle + (middle < 0 ? 9 : -6), OUTER, front];
   for (const [x, z] of [
     [-9, -8],
-    [-23, 6],
+    [-23, front],
     [25, -8],
   ] as const) {
     builder.add('ompf', [x - MIDDLE, OUTER, z], spin(), { membrane: true });
   }
   for (const middle of [-MIDDLE, MIDDLE]) {
-    builder.add('ompf', gateAt(middle), about(UP, Math.PI), { membrane: true });
+    builder.add('ompf', gateAt(middle), STILL, { membrane: true });
   }
   /** The middle of one of its three barrels, the one that is in front. */
-  const pore: V3 = [1.5, 0, 1.3];
+  const pore: V3 = [0.1, 0, 2.2];
 
   const site = structures.wallBuilder!.marks.drug as V3;
   const toFront = about(UP, Math.atan2(site[2], site[0]) - Math.PI / 2);
@@ -281,7 +283,7 @@ export function resistance(structures: Structures, seed: number): Built {
   builder.point('wallBuilder', () => plus(siteAt, [1.5, -3, 0]));
   builder.point('ribosome', () => plus(ribosomeAt, [-9, -3, 6]));
   builder.point('pump', () => inPump([-3, 9, 0]));
-  builder.point('gates', () => plus(gateAt(-MIDDLE), [-2.5, -2, 1]));
+  builder.point('gates', () => plus(gateAt(-MIDDLE), [-1.4, 0.8, 3.6]));
 
   // ── What swims ────────────────────────────────────────────────────────────
   const half =

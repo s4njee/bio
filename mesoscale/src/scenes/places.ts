@@ -110,18 +110,20 @@ export function envelope(structures: Structures, seed: number): Built {
   const at = (x: number, y: number, z: number): V3 => [x, y, z];
   const spin = () => about([0, 1, 0], 2 * Math.PI * random());
 
+  // Every second one stands at the front, where the cut shows it.
+  const front = d / 2 - 1.5;
   for (const [x, z] of [
-    [-70, 12],
+    [-70, front],
     [-58, -16],
-    [-41, 6],
+    [-41, front],
     [-24, -14],
-    [-15, 17],
+    [-15, front],
     [3, -2],
-    [20, 16],
+    [20, front],
     [31, -15],
-    [48, 3],
+    [48, front],
     [62, -19],
-    [71, 14],
+    [71, front],
   ] as const) {
     builder.add('ompf', at(x, OUTER, z), spin(), { membrane: true });
   }
@@ -421,12 +423,14 @@ export function tracks(structures: Structures, seed: number): Built {
   // The tube runs along x: up in the shape's own frame is towards +x, and its side is up.
   const axisY = -42;
   const lay = toAxes([0, 1, 0], [1, 0, 0]);
+  // Rolled a little to the front, or its edge would hide half of the feet.
+  const roll = 0.22;
   const pairAt = (strand: number, k: number) => {
     let along = strand * tube.rise + k * tube.repeat;
     along -= w * Math.round(along / w);
     return {
       at: [along, axisY, 0] as V3,
-      turn: after(lay, about([0, 1, 0], strand * tube.turn)),
+      turn: after(lay, about([0, 1, 0], roll + strand * tube.turn)),
     };
   };
   for (let strand = 0; strand < 13; strand++) {

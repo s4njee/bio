@@ -11,6 +11,10 @@ export interface Settings {
   readonly style: Style;
   readonly outlines: boolean;
   readonly shadows: boolean;
+  readonly lamp: boolean;
+  /** The colour of the lamp, from 0 (a candle) to 1 (the day). */
+  readonly daylight: number;
+  readonly lens: boolean;
   /** Where the front is cut away, as a part of the depth. 1 is not at all. */
   readonly cut: number;
   /** How much of what swims in front is left out, from 0 to 1. */
@@ -26,6 +30,9 @@ export const START: Settings = {
   style: 'neon',
   outlines: true,
   shadows: true,
+  lamp: true,
+  daylight: 0.15,
+  lens: true,
   cut: 1,
   clear: 0,
   focus: null,
@@ -37,7 +44,17 @@ export const STYLES: readonly { readonly value: Style; readonly label: string }[
   { value: 'painting', label: 'Painting' },
   { value: 'grey', label: 'Grey' },
   { value: 'neon', label: 'Neon' },
+  { value: 'microscope', label: 'Microscope' },
+  { value: 'depth', label: 'Depth' },
 ];
+
+/** What the light of the lamp is called, in the same words as on the sister sites. */
+export function lightName(daylight: number): string {
+  const kelvin = 1900 + 4600 * daylight;
+  if (kelvin < 2400) return 'Candlelight';
+  if (kelvin < 3300) return 'Warm lamp';
+  return kelvin < 4600 ? 'Soft' : 'Daylight';
+}
 
 /** The settings with which a scene opens. How things are drawn stays. */
 export const opened = (before: Settings, scene: string): Settings => ({
@@ -54,7 +71,20 @@ const between = (x: number, low: number, high: number) => Math.min(high, Math.ma
 
 /** What comes after # in the address. */
 export function writeLink(settings: Settings, view: View | null): string {
-  const { scene, crowding, style, outlines, shadows, cut, clear, focus, hidden } = settings;
+  const {
+    scene,
+    crowding,
+    style,
+    outlines,
+    shadows,
+    lamp,
+    daylight,
+    lens,
+    cut,
+    clear,
+    focus,
+    hidden,
+  } = settings;
   const spec = scene === null ? undefined : sceneOf(scene);
   if (!spec) return '';
   const out: string[] = [];
@@ -62,6 +92,10 @@ export function writeLink(settings: Settings, view: View | null): string {
   if (style !== START.style) out.push(`style=${style}`);
   if (!outlines) out.push('lines=off');
   if (!shadows) out.push('shadows=off');
+  if (!lamp) out.push('lamp=off');
+  if (lamp && Math.abs(daylight - START.daylight) > 0.004)
+    out.push(`daylight=${Math.round(100 * daylight)}`);
+  if (!lens) out.push('lens=off');
   if (Math.abs(cut - spec.cut) > 0.004) out.push(`cut=${Math.round(100 * cut)}`);
   if (Math.abs(clear - spec.clear) > 0.004) out.push(`clear=${Math.round(100 * clear)}`);
   if (focus) out.push(`only=${focus}`);
@@ -98,6 +132,9 @@ export function readLink(hash: string): { settings: Settings; view: View | null 
       style: STYLES.find(({ value }) => value === asked.get('style'))?.value ?? START.style,
       outlines: asked.get('lines') !== 'off',
       shadows: asked.get('shadows') !== 'off',
+      lamp: asked.get('lamp') !== 'off',
+      daylight: number('daylight', START.daylight, 0, 1),
+      lens: asked.get('lens') !== 'off',
       cut: number('cut', spec.cut, 0.02, 1),
       clear: number('clear', spec.clear, 0, 1),
       focus: focus && isName(focus) ? focus : null,

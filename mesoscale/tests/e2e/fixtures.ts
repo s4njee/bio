@@ -30,5 +30,5 @@ export async function startPage(page: Page): Promise<void> {
   await page.goto('/');
   await page.getByRole('button', { name: 'More' }).click();
   await page.getByRole('menuitem', { name: 'All places' }).click();
-  await expect(page.locator('.place')).toHaveCount(33);
+  await expect(page.locator('.place')).toHaveCount(41);
 }

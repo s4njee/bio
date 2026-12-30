@@ -15,6 +15,13 @@ import {
   times,
   unit,
 } from './geometry.ts';
+import { apoptosomeShapes } from './shapes-apoptosome.ts';
+import { carboxysomeShapes } from './shapes-carboxysome.ts';
+import { crisprShapes } from './shapes-crispr.ts';
+import { enginesShapes } from './shapes-engines.ts';
+import { ldlShapes } from './shapes-ldl.ts';
+import { misfoldedShapes } from './shapes-misfolded.ts';
+import { punchShapes } from './shapes-punch.ts';
 import { type Entry, fetchEntry, type P3, type Residue } from './pdb.ts';
 
 export interface Tools {
@@ -52,6 +59,13 @@ const turnOnly = ({ r }: Motion, p: P3): P3 => apply({ r, t: [0, 0, 0] }, p);
 export const moreShapes = (tools: Tools): Record<string, () => Promise<void>> => {
   const { write, moved, only, plain, names, inMembrane } = tools;
   return {
+    ...apoptosomeShapes(tools),
+    ...carboxysomeShapes(tools),
+    ...crisprShapes(tools),
+    ...ldlShapes(tools),
+    ...punchShapes(tools),
+    ...misfoldedShapes(tools),
+    ...enginesShapes(tools),
     /**
      * Seven proteins that let a new actin filament grow out of the side of an old one. The old one
      * runs along y, and up is the way in which it grows. The new one leaves towards +x.
@@ -567,6 +581,195 @@ export const moreShapes = (tools: Tools): Record<string, () => Promise<void>> =>
         keep: true,
         partOf: () => 0,
         marks: { top: Math.max(...list.map(({ at }) => at[1])) },
+      });
+    },
+    // ── The centriole ─────────────────────────────────────────────────────────
+
+    /**
+     * One blade of a centriole, a slice as long as one tubulin pair: a whole tube, a second one on its
+     * side, and a third. Up is away from the end that the seeds and the daughter are at, and x points
+     * from the middle of the barrel to the first tube.
+     *
+     * No entry holds a triplet. The first two tubes are those of a hair of the airway. The third is laid
+     * on the second as the second lies on the first: where three strands of the first touch the second
+     * there, three strands of the second touch the third here.
+     */
+    blade: async () => {
+      const all = await fetchEntry('8J07');
+      const isTube = names(all, /Tubulin/);
+      const isAlpha = names(all, /Tubulin alpha/);
+      const chains = new Map<string, Residue[]>();
+      for (const one of all.residues.filter(isTube)) {
+        const list = chains.get(one.chain);
+        if (list) list.push(one);
+        else chains.set(one.chain, [one]);
+      }
+      const units = [...chains.values()].map((list) => ({
+        list,
+        at: middle(list),
+        alpha: isAlpha(list[0]!),
+      }));
+      /** Where the strands are, across the tubes, in the order in which they lie side by side. */
+      const FIRST: [number, number][] = [
+        [43.4, 66.7],
+        [48.7, 65.8],
+        [53, 62.8],
+        [56.1, 58.7],
+        [57.2, 53.3],
+        [55.3, 48.3],
+        [51.2, 44.8],
+        [45.9, 43.8],
+        [40.8, 45.6],
+        [37.1, 49.3],
+        [35.1, 54.2],
+        [35.5, 59.7],
+        [38.4, 64.1],
+      ];
+      const SECOND: [number, number][] = [
+        [46, 71.1],
+        [49.4, 75.2],
+        [54, 77.7],
+        [59.2, 78.2],
+        [64.2, 76.7],
+        [68.2, 73.3],
+        [70.6, 68.7],
+        [70.8, 63.3],
+        [69, 58.4],
+        [65.3, 54.5],
+      ];
+      const LOW = 42;
+      const strand = ([x, y]: [number, number], alpha: boolean) =>
+        units
+          .filter((one) => one.alpha === alpha && Math.hypot(one.at[0] - x, one.at[1] - y) < 2.2)
+          .sort((a, b) => a.at[2] - b.at[2]);
+      /** The first whole pair above LOW. Its GTP says that the beta of the same pair is above. */
+      const pairOf = (place: [number, number]) => {
+        const a = strand(place, true).find(({ at }) => at[2] > LOW)!;
+        const b = strand(place, false).find(({ at }) => at[2] > a.at[2])!;
+        return [a, b];
+      };
+      const repeats = [...FIRST, ...SECOND].flatMap((place) => {
+        const z = strand(place, true).map(({ at }) => at[2]);
+        return z.slice(1).map((one, i) => one - z[i]!);
+      });
+      const repeat = repeats.reduce((sum, one) => sum + one, 0) / repeats.length;
+
+      // The strands of the first that hold the second, and of the second that hold the third.
+      const from = [1, 2, 3].map((k) => pairOf(FIRST[k]!)[0]!);
+      let best: { rms: number; motion: Motion } | null = null;
+      for (let n = 0; n < 27; n++) {
+        const to = [4, 5, 6].map(
+          (k, i) =>
+            strand(SECOND[k]!, true).filter(({ at }) => at[2] > LOW - 9)[
+              Math.floor(n / 3 ** i) % 3
+            ]!,
+        );
+        const [p, q]: [P3[], P3[]] = [[], []];
+        from.forEach(({ list }, i) => {
+          const places = new Map(to[i]!.list.map((one) => [one.number, one.at]));
+          for (const { number, at } of list) {
+            if (!places.has(number)) continue;
+            p.push(at);
+            q.push(places.get(number)!);
+          }
+        });
+        const motion = superpose(p, q);
+        const rms = Math.sqrt(
+          p.reduce((sum, at, i) => sum + Math.hypot(...sub(apply(motion, at), q[i]!)) ** 2, 0) /
+            p.length,
+        );
+        if (!best || rms < best.rms) best = { rms, motion };
+      }
+      const { rms, motion } = best!;
+      console.log(`blade: the third tube fits the second within ${rms.toFixed(2)} nm`);
+
+      /** From the middle of the barrel to the axis of the first tube. It is 235 nm wide in all. */
+      const FAR = 80;
+      const mean = (places: [number, number][]) =>
+        [0, 1].map((k) => places.reduce((sum, one) => sum + one[k]!, 0) / places.length);
+      const [ax, ay] = mean(FIRST) as [number, number];
+      const into = frame([ax, ay - FAR, LOW + repeat / 2], [0, 0, 1], [0, 1, 0]);
+      const second = SECOND.flatMap((place) => pairOf(place).flatMap(({ list }) => list));
+      const tubes = {
+        bladeA: FIRST.flatMap((place) => pairOf(place).flatMap(({ list }) => list)),
+        bladeB: second,
+        bladeC: moved(second, motion),
+      };
+      Object.entries(tubes).forEach(([id, residues], k) => {
+        const placed = moved(residues, into);
+        const far = placed.reduce((most, { at }) => Math.max(most, Math.hypot(at[0], at[2])), 0);
+        write(id, '8J07', placed, 4.4, {
+          keep: true,
+          partOf: (one) => 2 * k + (isAlpha(one) ? 1 : 0),
+          marks: { repeat, middle: middle(placed) },
+        });
+        console.log(`  up to ${far.toFixed(1)} nm from the middle of the barrel`);
+      });
+    },
+    /**
+     * One tubulin pair, with fewer balls than `tubulin`. The origin is on the axis of the tube, and up
+     * is the way in which a tube grows: the GTP of each alpha lies between it and its own beta.
+     */
+    looseTubulin: async () => {
+      const { residues } = await fetchEntry('3JAL');
+      const chain = (id: string) => residues.filter((one) => one.chain === id);
+      const pair = [...chain('E'), ...chain('G')];
+      const next = [...'JCLAK']
+        .map((id) => screwOf(onto(chain('E'), chain(id))))
+        .find(({ angle, rise }) => Math.abs(angle - 0.483) < 0.05 && Math.abs(rise) < 2)!;
+      const up = unit(sub(middle(chain('G')), middle(chain('E'))));
+      const at = middle(pair);
+      const flat = add(next.on, times(next.axis, dot(sub(at, next.on), next.axis)));
+      const same = dot(next.axis, up) > 0 ? 1 : -1;
+      write('looseTubulin', '3JAL', moved(pair, frame(flat, up, sub(at, flat))), 4.4, {
+        keep: true,
+        partOf: ({ chain: id }) => (id === 'E' ? 1 : 0),
+        marks: {
+          out: Math.hypot(...sub(at, flat)),
+          turn: same * next.angle,
+          rise: same * next.rise,
+          repeat: Math.hypot(...sub(middle(chain('J')), middle(chain('E')))),
+        },
+      });
+    },
+    /** The ring from which a tube grows. Up is the way in which it does. */
+    seedRing: async () => {
+      const all = await fetchEntry('6V6S');
+      const gamma = names(all, /gamma-1/);
+      const ring = [...'abcdefghijklmt'].map((id) =>
+        middle(all.residues.filter(({ chain }) => chain === id)),
+      );
+      // The way through a ring, whichever way it runs.
+      const centre = times(ring.reduce(add), 1 / ring.length);
+      const through = unit(
+        ring
+          .slice(1)
+          .map((one, i) => cross(sub(ring[i]!, centre), sub(one, centre)))
+          .reduce(add),
+      );
+      const rest = middle(all.residues.filter((one) => !gamma(one)));
+      const up = dot(sub(centre, rest), through) > 0 ? through : times(through, -1);
+      const wide = ring.map((one) => Math.hypot(...cross(sub(one, centre), up)));
+      console.log('seedRing: from the axis', wide.map((x) => x.toFixed(1)).join(' '));
+      write('seedRing', '6V6S', moved(all.residues, frame(centre, up)), 5, {
+        keep: true,
+        partOf: (one) => (gamma(one) ? 1 : 0),
+      });
+    },
+    /** A ninth of two rings of the cartwheel. The axis is y, and `end` is where the spoke goes on. */
+    wheelPart: async () => {
+      const all = await fetchEntry('9ZMK');
+      const { axis, on, angle, rise } = screwOf(onto(only(all, 'A'), only(all, 'G')));
+      console.log(`wheelPart: turns by ${((angle * 180) / Math.PI).toFixed(1)}, rises ${rise}`);
+      const part = only(all, 'A B C D');
+      const at = middle(part);
+      const flat = add(on, times(axis, dot(sub(at, on), axis)));
+      const placed = moved(part, frame(flat, axis, sub(at, flat)));
+      const ends = [...'ABCD'].map((id) => placed.filter(({ chain }) => chain === id).at(-1)!.at);
+      write('wheelPart', '9ZMK', placed, 2.4, {
+        keep: true,
+        partOf: () => 0,
+        marks: { end: times(ends.reduce(add), 1 / 4) },
       });
     },
   };

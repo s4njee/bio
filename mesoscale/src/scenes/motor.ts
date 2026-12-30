@@ -324,9 +324,14 @@ export function motor(structures: Structures, seed: number): Built {
   );
 
   // ── Both membranes, the wall between them, and the sugar outside ──────────
+  const gates: number[] = [];
   for (const [x, z] of spread(WIDE - 14, FRONT + DEEP / 2 - 12, 330, random)) {
-    const place: V3 = [x, OUTER, z + (FRONT - DEEP / 2) / 2];
-    if (Math.hypot(x - MOTOR[0], place[2] - MOTOR[2]) < 21) continue;
+    const deep = z + (FRONT - DEEP / 2) / 2;
+    if (Math.hypot(x - MOTOR[0], deep - MOTOR[2]) < 21) continue;
+    // Those near the front stand right at it, where the cut shows them, if there is room.
+    const isShown = deep > FRONT - 18 && gates.every((other) => Math.abs(other - x) > 9);
+    if (isShown) gates.push(x);
+    const place: V3 = [x, OUTER, isShown ? FRONT - 1.5 : deep];
     builder.add('ompf', place, about(UP, 6.283 * random()), { membrane: true });
   }
   builder.addShape('lipid', largeLipid(0.72));

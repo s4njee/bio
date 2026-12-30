@@ -1,6 +1,6 @@
 # Mesoscale — a web viewer for the crowded inside of cells
 
-A rebuild of [the Mesoscale page](https://sci.s8njee.com/mesoscale/) in the look of [Heme](../heme/plan.md) and [Halite](../halite/plan.md). It shows pieces of cells at the scale between a single protein and a whole cell: tens to hundreds of nanometres, thousands of molecules, all in the right sizes, shapes and numbers, and all jostling.
+A rebuild of [the Mesoscale page](https://sci.s8njee.com/mesoscale/) in the look of Heme and Halite. It shows pieces of cells at the scale between a single protein and a whole cell: tens to hundreds of nanometres, thousands of molecules, all in the right sizes, shapes and numbers, and all jostling.
 
 Heme shows one protein. Halite shows a crystal. Mesoscale shows what it is like where proteins live.
 
@@ -98,7 +98,7 @@ Six scenes, turning and zooming, picking out one kind of molecule, a crowding sl
 ```
 src/
   sim/        Random motion, bumping, walls, measuring. Pure; tested in Node
-  scenes/     The twenty-nine places and four reactions: what is where, how many, and the walls
+  scenes/     The thirty-six places and five reactions: what is where, how many, and the walls
   molecules/  What each molecule is: name, mass, source, plain text
   engine/     The renderer. Knows no biology
   worker/     Runs scenes and sim off the page
@@ -125,7 +125,7 @@ Lint rules keep `sim/` free of everything else, and `engine/` free of the app.
 
 Near-black window, 240 px sidebar, one rounded main panel (toolbar, picture, status bar) and an inspector on the right, as in Heme and Halite.
 
-- **The start screen is a gallery of twenty-nine places and four reactions**, each with a picture made by the app itself.
+- **The start screen is a gallery of thirty-six places and five reactions**, each with a picture made by the app itself.
 - **The sidebar lists the molecules in the scene** with full names, counts and colours. A click picks one kind out, the eye hides it.
 - **The inspector has four tabs:** *Intro* (what you are looking at), *Molecule* (the one you clicked), *Crowding* (slider, measurement) and *Learn* (tour, words, sources).
 - **A scale bar and the time scale are always on the picture.**
@@ -171,7 +171,7 @@ Near-black window, 240 px sidebar, one rounded main panel (toolbar, picture, sta
 - [x] **E2-S6** (P1, S) A line for "alone in water" in the plot, and a plain sentence that says what the comparison means.
 - [x] **E2-S7** (P1, S) Say what is left out: molecules in cells also stick, and drag water along. Real ones are about ten times slower than in water; bumping explains only part.
 
-### Epic 3 — Twenty-nine places
+### Epic 3 — Thirty-one places
 
 - [x] **E3-S1** (P0, M) **Inside a bacterium.** Counts from published numbers. (F6)
 - [x] **E3-S2** (P0, M) **The wall of a bacterium.** Two membranes at their real distance, the thin cell wall between them, everything the right way up. (F8)
@@ -209,6 +209,7 @@ Near-black window, 240 px sidebar, one rounded main panel (toolbar, picture, sta
 - [x] **E3b-S4** (P0, M) **Fatty acid synthase.** The shuttle goes round seven times, and a fat of 16 carbons is cut loose.
 - [x] **E3b-S5** (P0, M) **The proteasome**, cut open. A tagged protein is caught, freed of its tag, pulled apart and cut up.
 - [x] **E3b-S6** (P0, M) **Blood clotting.** Fibrinogen is cut, lines up by halves, gathers into a fibre and is tied.
+- [x] **E3b-S9** (P0, M) **CRISPR.** Cas9 looks for the DNA of a virus, finds the password, pairs its guide letter by letter and cuts.
 - [x] **E3b-S8** (P0, M) Name tags that follow the molecules and say what each is doing, step by step. A button and the key N hide them.
 - [x] **E3b-S7** (P0, S) *Test: steps are in order, and nothing jumps or goes too fast to follow.*
 
@@ -216,7 +217,7 @@ Near-black window, 240 px sidebar, one rounded main panel (toolbar, picture, sta
 
 - [x] **E4-S1** (P0, M) Shapes drawn many times from shared data; only places are sent for each frame.
 - [x] **E4-S2** (P0, S) A strong outline around each molecule, a light one between its parts, contact shadows, fading with distance.
-- [x] **E4-S3** (P0, S) Four styles: dark, painting, grey, neon.
+- [x] **E4-S3** (P0, S) Four styles: dark, painting, grey, neon. *On 30 December 2026 microscope and depth were added, and a lamp and a close-up lens that can be switched on in any style. Both are on at first since the same day.*
 - [x] **E4-S4** (P0, S) Picking a kind out leaves the rest as grey shapes. Hiding a kind.
 - [x] **E4-S5** (P0, S) Cut away the front to look inside.
 - [x] **E4-S6** (P0, S) Pointing names a molecule; clicking selects it.
@@ -282,5 +283,5 @@ Near-black window, 240 px sidebar, one rounded main panel (toolbar, picture, sta
 ## 9. Open questions
 
 1. ~~Which style first~~ Decided on 27 December 2026: neon, and the nuclear pore is the first view for people who come without a link.
-2. ~~Where it goes~~ Decided on 27 December 2026: its own Cloudflare project, the Worker `mesoscale`, at https://mesoscale.mk7s.dev. The page at sci.s8njee.com/mesoscale stays for now.
+2. ~~Where it goes~~ Decided on 27 December 2026: its own address, https://mesoscale.mk7s.dev. The page at sci.s8njee.com/mesoscale stays for now.
 3. **The accent:** amber, unless you want another.

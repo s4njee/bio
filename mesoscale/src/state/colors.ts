@@ -21,6 +21,8 @@ export const GROUNDS: Readonly<Record<Style, string>> = {
   painting: '#f4ede4',
   grey: '#ffffff',
   neon: '#04060c',
+  microscope: '#0b0c0d',
+  depth: '#0a0d1c',
 };
 
 /** Parts from 8 on are DNA or RNA. */
@@ -33,6 +35,12 @@ function inStyle([dark, paint]: readonly [string, string], style: Style): Rgb {
     // As light as the colour is, but never as light as the paper.
     const light = 0.3 * color[0] + 0.59 * color[1] + 0.11 * color[2];
     const grey = 0.42 + 0.5 * light;
+    return [grey, grey, grey];
+  }
+  if (style === 'microscope' || style === 'depth') {
+    // Nearly alike, as under a thin coat of metal. By depth, the engine gives the colours.
+    const light = 0.3 * color[0] + 0.59 * color[1] + 0.11 * color[2];
+    const grey = 0.58 + 0.34 * light;
     return [grey, grey, grey];
   }
   if (style === 'neon') {
@@ -55,6 +63,13 @@ export function colorsOf(one: Molecule, style: Style, hasNucleic: boolean): Rgb[
   });
 }
 
+/** The styles in which only what is picked out has its own colour, and which colour that is. */
+const PICKED: Partial<Record<Style, Style>> = {
+  grey: 'painting',
+  microscope: 'dark',
+  depth: 'dark',
+};
+
 export function looksFor(
   groups: readonly { key: string; molecule: string; hasNucleic: boolean }[],
   style: Style,
@@ -65,12 +80,8 @@ export function looksFor(
     groups.map(({ key, molecule: id, hasNucleic }) => [
       key,
       {
-        // What is picked out is the only colour in the grey style.
-        colors: colorsOf(
-          molecule(id),
-          style === 'grey' && focus === id ? 'painting' : style,
-          hasNucleic,
-        ),
+        colors: colorsOf(molecule(id), (focus === id && PICKED[style]) || style, hasNucleic),
+        own: focus === id,
         shown: hidden.includes(id) ? 'no' : focus && focus !== id ? 'faint' : 'yes',
       },
     ]),
@@ -79,8 +90,9 @@ export function looksFor(
 
 /** For dots in lists: the colour that it has in the picture. */
 export function dotOf(one: Molecule, { style, focus }: Pick<Settings, 'style' | 'focus'>): string {
-  if (style === 'painting' || (style === 'grey' && focus === one.id)) return one.paint;
-  if (style !== 'grey') return one.color;
+  const shown = (focus === one.id && PICKED[style]) || style;
+  if (shown === 'painting') return one.paint;
+  if (shown === 'dark' || shown === 'neon') return one.color;
   const [grey] = inStyle([one.color, one.paint], style);
   return `rgb(${Array(3)
     .fill(Math.round(255 * grey))
