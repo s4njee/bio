@@ -1,0 +1,28 @@
+data_rust
+_chemical_name_common 'Hematite'
+_cod_database_code 9015964
+loop_
+_publ_author_name
+'Finger'
+'Hazen'
+_journal_name_full 'Journal of Applied Physics'
+_journal_volume 51
+_journal_page_first 5362
+_journal_year 1980
+_cell_length_a 5.0346
+_cell_length_b 5.0346
+_cell_length_c 13.7473
+_cell_angle_alpha 90
+_cell_angle_beta 90
+_cell_angle_gamma 120
+_space_group_name_H-M_alt 'R -3 c :H'
+_space_group_name_Hall '-R 3 2"c'
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+_atom_site_U_iso_or_equiv
+Fe Fe 0 0 0.35534 0.00405
+O O 0.3056 0 0.25 0.00507

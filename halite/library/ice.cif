@@ -1,0 +1,30 @@
+data_ice
+_chemical_name_common 'Ice'
+_cod_database_code 1011023
+loop_
+_publ_author_name
+'Bernal'
+'Fowler'
+_journal_name_full 'Journal of Chemical Physics'
+_journal_volume 1
+_journal_page_first 515
+_journal_year 1933
+_cell_length_a 7.82
+_cell_length_b 7.82
+_cell_length_c 7.36
+_cell_angle_alpha 90
+_cell_angle_beta 90
+_cell_angle_gamma 120
+_space_group_name_H-M_alt 'P 63 c m'
+_space_group_name_Hall 'P 6c -2'
+loop_
+_atom_site_label
+_atom_site_type_symbol
+_atom_site_fract_x
+_atom_site_fract_y
+_atom_site_fract_z
+O1 O 0.333333 0 0.0625
+O2 O 0.666667 0 0.9375
+H1 H 0.333333 0 0.174
+H2 H 0.438 0 0.026
+H3 H 0.772 0.105 0.975

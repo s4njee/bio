@@ -6,6 +6,7 @@
 
 [![Heme](https://img.shields.io/badge/Heme-heme--3mu.pages.dev-e5484d?logo=cloudflarepages&logoColor=white)](https://heme-3mu.pages.dev)
 [![Mesoscale](https://img.shields.io/badge/Mesoscale-mesoscale.mk7s.dev-4a9ff0?logo=cloudflarepages&logoColor=white)](https://mesoscale.mk7s.dev)
+[![Halite](https://img.shields.io/badge/Halite-halite--2ur.pages.dev-5b9dff?logo=cloudflarepages&logoColor=white)](https://halite-2ur.pages.dev)
 [![Tomo](https://img.shields.io/badge/Tomo-scans.mk7s.dev-f0a94e?logo=cloudflare&logoColor=white)](https://scans.mk7s.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-6-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![SolidJS](https://img.shields.io/badge/SolidJS-2-2c4f7c?logo=solid&logoColor=white)](https://www.solidjs.com)
@@ -14,13 +15,13 @@
 
 </div>
 
-Three web applications that show biology at scales people rarely get to see properly: one protein
-atom by atom, the crowd of molecules that fills a living cell, and bodies, brains and a spine as a
-scanner saw them. All run entirely in the browser — no install, no account, and files you open
+Four web applications that show nature at scales people rarely get to see properly: one protein
+atom by atom, the crowd of molecules that fills a living cell, bodies, brains and a spine as a
+scanner saw them, and the crystals that salt, ice and diamond are made of. All run entirely in the browser — no install, no account, and files you open
 never leave your computer. They share a visual language, so moving between them feels like turning a
 dial on the same microscope rather than opening a different program.
 
-They are built for undergraduates and for people who never studied biology, and they are careful
+They are built for undergraduates and for people who never studied biology or chemistry, and they are careful
 about the difference between what was measured and what was drawn in. Every page says which is
 which.
 
@@ -30,6 +31,7 @@ which.
 |---|---|---|---|
 | **Heme** | A protein viewer with PyMOL's command language, selections, structure analysis and figure export. Takes a student from "I have a PDB ID" to a figure for a lab report. | [heme-3mu.pages.dev](https://heme-3mu.pages.dev) | [`heme/`](heme) (submodule → [s4njee/heme](https://github.com/s4njee/heme)) |
 | **Mesoscale** | Thirty-six places inside cells and five biochemical reactions, drawn at true scale and true crowding, most of them moving. | [mesoscale.mk7s.dev](https://mesoscale.mk7s.dev) | [`mesoscale/`](mesoscale) |
+| **Halite** | How the atoms are arranged in salt, diamond, ice and 39 other crystals and materials, with their neighbours, packing, planes and X-ray patterns. | [halite-2ur.pages.dev](https://halite-2ur.pages.dev) | [`halite/`](halite) |
 | **Tomo** | A torso, a brain and its arteries, one person’s nerve fibres, a spine, its nerve roots and two pairs of lungs from real CT and MRI scans, to peel, pull apart and cut. | [scans.mk7s.dev](https://scans.mk7s.dev) | [`tomo/`](tomo) |
 
 ### Heme
@@ -51,6 +53,14 @@ chromosome being pulled apart. Most of them move, each in a loop, with labels th
 molecules and say what they are doing. The shapes come from the Protein Data Bank and the EMDB;
 where a structure does not exist, the page says so.
 
+### Halite
+
+See why a grain of salt is a cube, why ice floats, and how diamond and graphite can both be carbon. Halite
+draws 41 crystals and a piece of glass atom by atom, and you can open your own CIF files too. Grow a
+crystal cell by cell, count neighbours, stack layers, cut planes and work out the X-ray pattern.
+Every number is calculated from the structure, and [its method](halite/docs/methods.md) is written
+down.
+
 ### Tomo
 
 Real scans to turn, peel layer by layer, pull apart and cut: a woman's torso from a CT, a donated
@@ -67,7 +77,7 @@ clearer and which ill, and the names of the arteries, were chosen by AI and not 
 
 ## Running them
 
-All are Node projects using [pnpm](https://pnpm.io). Node ≥ 22.12, and for Heme and Mesoscale a
+All are Node projects using [pnpm](https://pnpm.io). Node ≥ 22.12, and for Heme, Mesoscale and Halite a
 browser with WebGPU. Tomo runs on WebGL.
 
 ```bash
@@ -81,7 +91,7 @@ If you have already cloned without `--recurse-submodules`:
 git submodule update --init --recursive
 ```
 
-Then, in `heme/`, `mesoscale/` or `tomo/`:
+Then, in `heme/`, `mesoscale/`, `halite/` or `tomo/`:
 
 ```bash
 pnpm install
@@ -120,7 +130,12 @@ names its sources:
   others (CC0). The nerve fibres measured in one person are from
   [OpenNeuro ds004666](https://openneuro.org/datasets/ds004666) (CC0). All were changed, as Tomo's
   README describes.
-- Full lists for Heme and Mesoscale, with the licence of every third-party component, are in
+- **[Crystallography Open Database](https://www.crystallography.net/cod/)** — 40 of Halite's 42
+  structures, in the public domain. Zeolite A is from the
+  [Database of Zeolite Structures](https://www.iza-structure.org/databases/), and the glass is a
+  computer model. That zeolite and a table of bond strengths are not free for commercial use, as
+  [Halite's README](halite/README.md#credits) explains.
+- Full lists for Heme, Mesoscale and Halite, with the licence of every third-party component, are in
   their `public/licenses.txt` and `docs/`.
 
 Where a shape, a movement or a timing was invented because no measurement exists, the page says so
